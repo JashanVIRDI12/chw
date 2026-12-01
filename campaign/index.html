@@ -20,8 +20,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/campaign.css?v=mwf067d6">
-    <link rel="modulepreload" href="assets/js/main.js?v=mwf067d6">
+    <link rel="stylesheet" href="assets/campaign.css?v=mx4czzia">
+    <link rel="modulepreload" href="assets/js/main.js?v=mx4czzia">
     <link rel="modulepreload" href="assets/js/rolldown-runtime-CbXtAM7H.js">
     <link rel="modulepreload" href="assets/js/gsap-7WdKX42W.js">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Chase Healthcare & Wellness Pvt. Ltd.","alternateName":"CHW","url":"https://chw.co.in/","logo":"https://chw.co.in/images/2.webp","foundingDate":"2015","contactPoint":{"@type":"ContactPoint","telephone":"+91-95603-69222","contactType":"sales","availableLanguage":["English","Hindi"]},"address":{"@type":"PostalAddress","streetAddress":"Plot No. 39, Lakhnawali","addressLocality":"Greater Noida","postalCode":"201306","addressCountry":"IN"}}</script>
@@ -43,8 +43,7 @@
             <a href="#downloads">Downloads</a>
         </nav>
         <div class="nav__cta">
-            <button class="nav__list" data-open-list aria-label="Open enquiry list"><i class="ic ic-list"></i><span class="badge" data-list-count hidden>0</span></button>
-            <button class="btn btn--wa btn--sm" data-wa="general"><i class="ic ic-wa"></i><span>Enquire</span></button>
+            <a class="btn btn--gold btn--sm nav__sheet" href="#enquire" data-sheet><i class="ic ic-file"></i><span>Fill the enquiry sheet</span><span class="badge" data-list-count hidden>0</span></a>
             <button class="nav__burger" aria-label="Menu"><i class="ic ic-menu"></i></button>
         </div>
     </div>
@@ -68,22 +67,14 @@
 
     <div class="wrap hero__in">
         <div class="hero__copy">
-            <p class="pill-live" data-hero-in data-desk-status><span class="pulse"></span> <span data-desk-text>Export desk on WhatsApp</span></p>
+            <p class="hero__for" data-hero-in>For importers, distributors, hospitals and brand owners. <b>Bulk and export only.</b></p>
             <h1>Surgical disposables &amp; supplements <em>from one global supply partner.</em></h1>
-            <p class="hero__sub" data-hero-in>Chase+ surgical disposables and private-label nutraceuticals from your global sourcing and supply partner in India, shipped to 20+ countries. Send your requirement on WhatsApp for export pricing, MOQs and samples.</p>
-            <ul class="hero__ranges" data-hero-in aria-label="Product ranges">
-                <li><a href="#range"><i class="ic ic-cross"></i> Surgical &amp; medical</a></li>
-                <li><a href="#studio"><i class="ic ic-capsule"></i> Private-label nutra</a></li>
-            </ul>
+            <p class="hero__sub" data-hero-in>Chase+ surgical disposables and private-label nutraceuticals from your global sourcing and supply partner in India. Buy both from one export desk and cut your freight, paperwork and supplier count.</p>
             <div class="hero__ctas" data-hero-in>
-                <button class="btn btn--wa btn--xl btn--magnet" data-wa="pricelist"><i class="ic ic-wa"></i> Get export quote on WhatsApp</button>
-                <a class="btn btn--glass btn--xl" href="#downloads"><i class="ic ic-sheet"></i> Product lists <small>.xlsx</small></a>
+                <a class="btn btn--gold btn--xl btn--magnet" href="#enquire" data-sheet><i class="ic ic-file"></i> Fill the enquiry sheet</a>
+                <a class="hero__browse" href="#downloads">Just looking? Download the catalogue <i class="ic ic-arrow"></i></a>
             </div>
-            <ul class="hero__proof" data-hero-in>
-                <li><b>WHO-GMP</b><span>certified quality</span></li>
-                <li><b>20+</b><span>countries exported to</span></li>
-                <li><b>120+</b><span>products &amp; formulations</span></li>
-            </ul>
+            <p class="hero__moq" data-hero-in><b>Orders start from 500 tubs</b> for nutraceuticals. <a href="#moq">See minimums for every product</a>. Reply within one business day (IST).</p>
         </div>
     </div>
     <p class="hero__hint" aria-hidden="true"><i class="ic ic-pointer"></i> Tap a product to explore it in 3D</p>
@@ -94,10 +85,10 @@
 <section class="proof" id="proof" aria-label="Why buyers trust CHW">
     <div class="wrap">
         <div class="proof__stats">
-            <div class="stat"><span class="stat__ic"><i class="ic ic-globe"></i></span><b class="stat__num"><span data-count="20" data-suffix="+">20+</span></b><span class="stat__label">Countries exported to</span></div>
-            <div class="stat"><span class="stat__ic"><i class="ic ic-box"></i></span><b class="stat__num"><span data-count="120" data-suffix="+">120+</span></b><span class="stat__label">Products &amp; formulations</span></div>
-            <div class="stat"><span class="stat__ic"><i class="ic ic-calendar"></i></span><b class="stat__num"><span>2015</span></b><span class="stat__label">Supplying &amp; exporting since</span></div>
-            <div class="stat"><span class="stat__ic"><i class="ic ic-shield"></i></span><b class="stat__num stat__num--text"><span>WHO-GMP</span></b><span class="stat__label">Certified facility in India</span></div>
+            <div class="stat"><span class="stat__ic"><i class="ic ic-calendar"></i></span><b class="stat__num"><span>2015</span></b><span class="stat__label">Exporting since</span></div>
+            <div class="stat"><span class="stat__ic"><i class="ic ic-globe"></i></span><b class="stat__num"><span data-count="20" data-suffix="+">20+</span></b><span class="stat__label">Countries shipped to</span></div>
+            <div class="stat"><span class="stat__ic"><i class="ic ic-cross"></i></span><b class="stat__num"><span data-count="37">37</span></b><span class="stat__label">Surgical SKUs</span></div>
+            <div class="stat"><span class="stat__ic"><i class="ic ic-capsule"></i></span><b class="stat__num"><span data-count="85">85</span></b><span class="stat__label">Nutraceutical formulations</span></div>
         </div>
     </div>
     <div class="hospitals">
@@ -128,8 +119,7 @@
         <header class="certs-sec__head">
             <span class="eyebrow eyebrow--light">Certified quality</span>
             <h2 id="certs-title" data-split>Made and tested to <em>global standards.</em></h2>
-            <p>Every product comes out of our own WHO&#8209;GMP facility, with the certificates and test reports importers need for registration.</p>
-            <button class="btn btn--gold" data-wa="docs"><i class="ic ic-file"></i> Request certificates</button>
+            <p>WHO-GMP, ISO 9001, HACCP and FSSAI certificates and NABL-tested reports are shared with every quote, ready for your registration file.</p>
         </header>
         <ul class="certs">
                 <li class="cert"><i class="cert__rule" aria-hidden="true"></i><i class="cert__rule cert__rule--end" aria-hidden="true"></i><span class="cert__mark"><svg class="cert__ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="26" pathLength="100"/></svg><i class="ic ic-globe"></i></span><span class="cert__txt"><b><span>WHO-GMP</span></b><small>Certified quality standard</small></span><span class="cert__n" aria-hidden="true">01</span></li>
@@ -152,14 +142,12 @@
         <div class="split">
             <article class="split__card rv">
                 <div class="split__media"><img src="assets/img/real/eab-set-900.webp" srcset="assets/img/real/eab-set-480.webp 480w, assets/img/real/eab-set-900.webp 900w, assets/img/real/eab-set-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 50vw" alt="Chase+ Elastic Adhesive Bandage tin, carton and roll" loading="lazy" width="900" height="799"></div>
-                <ul class="split__stats split__stats--dark"><li><b data-count="37">37</b><span>SKUs</span></li><li><b data-count="11">11</b><span>product lines</span></li></ul>
                 <div class="split__body glass glass--dark">
                     <span class="tag">01 · Surgical &amp; Medical</span>
                     <h3>Chase+ disposables</h3>
                     <p>Bandages, gauze, swabs, sponges, tapes, cannula fixators and syringes. Hospital-grade, branded and export-packed.</p>
                     <div class="split__cta">
                         <a class="btn btn--light" href="#range">View the range <i class="ic ic-arrow"></i></a>
-                        <button class="btn btn--wa-ghost btn--sq" data-wa="surgical" aria-label="Enquire about surgical products on WhatsApp" title="Enquire on WhatsApp"><i class="ic ic-wa"></i></button>
                     </div>
                 </div>
             </article>
@@ -167,18 +155,37 @@
                 <div class="split__media">
                     <img src="assets/img/real/bottles-trio-900.webp" srcset="assets/img/real/bottles-trio-480.webp 480w, assets/img/real/bottles-trio-900.webp 900w, assets/img/real/bottles-trio-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 50vw" alt="Private-label Biotin, Lactoferrin and Quercetin capsule bottles" loading="lazy" width="900" height="637">
                 </div>
-                <ul class="split__stats"><li><b data-count="85">85</b><span>formulations</span></li><li><b data-count="10">10</b><span>health categories</span></li></ul>
                 <div class="split__body glass">
                     <span class="tag tag--gold">02 · Nutraceuticals</span>
                     <h3>Your brand, our formulas</h3>
                     <p>Ready, documented formulations in capsules, tablets and powders, packed under your label for your market.</p>
                     <div class="split__cta">
                         <a class="btn btn--dark" href="#studio">Explore private label <i class="ic ic-arrow"></i></a>
-                        <button class="btn btn--wa-ghost btn--wa-ghost-dark btn--sq" data-wa="privatelabel" aria-label="Enquire about private-label nutraceuticals on WhatsApp" title="Enquire on WhatsApp"><i class="ic ic-wa"></i></button>
                     </div>
                 </div>
             </article>
         </div>
+        <p class="also"><span>Also available</span><b>Hydration sachets and nebulizers.</b> Select them in the enquiry sheet for pricing.</p>
+    </div>
+</section>
+
+<!-- ═════════ MINIMUM ORDERS ═════════ -->
+<section class="sec moq" id="moq" aria-labelledby="moq-title">
+    <div class="wrap">
+        <header class="sec__head sec__head--row">
+            <div>
+                <span class="eyebrow">Minimum orders</span>
+                <h2 id="moq-title" data-split>Minimum orders, <em>upfront.</em></h2>
+            </div>
+            <p class="sec__aside">Minimum quantity per order. For lines not listed here, the export desk confirms the minimum with your quote.</p>
+        </header>
+        <ul class="moq__grid">
+            <li class="moq__item rv"><span class="moq__k">Nutraceuticals</span><b>500</b><span class="moq__u">tubs per order</span></li>
+            <li class="moq__item rv"><span class="moq__k">Hydration sachets</span><b>20,000</b><span class="moq__u">sachets per order</span></li>
+            <li class="moq__item rv"><span class="moq__k">Syringes</span><b>300,000</b><span class="moq__u">pieces per order</span></li>
+            <li class="moq__item rv"><span class="moq__k">Crepe &amp; adhesive bandages</span><b>10,000</b><span class="moq__u">boxes per order</span></li>
+            <li class="moq__item rv"><span class="moq__k">Nebulizers</span><b>5,000</b><span class="moq__u">boxes per order</span></li>
+        </ul>
     </div>
 </section>
 
@@ -187,20 +194,19 @@
     <div class="wrap reach__grid">
         <div class="reach__copy">
             <span class="eyebrow eyebrow--light">Export reach</span>
-            <h2 data-split>Shipping from India <em>to 20+ countries.</em></h2>
-            <p class="sec__lead">Importers, distributors and hospital buyers across four regions already source from CHW, and we're appointing partners in two more.</p>
-            <ul class="regions">
-                <li><span class="regions__dot"></span><b>Middle East</b><small>Active</small></li>
-                <li><span class="regions__dot"></span><b>Africa</b><small>Active</small></li>
-                <li><span class="regions__dot"></span><b>Europe</b><small>Active</small></li>
-                <li><span class="regions__dot"></span><b>Asia</b><small>Active</small></li>
-                <li class="is-new"><span class="regions__dot"></span><b>South-East Asia</b><small>Appointing partners</small></li>
-                <li class="is-new"><span class="regions__dot"></span><b>CIS &amp; Central Asia</b><small>Appointing partners</small></li>
+            <h2 data-split>Markets with <em>active buyers today.</em></h2>
+            <p class="sec__lead">We have shipped to 20+ countries. These are the markets with repeat buyers right now, shown by country and business type at their request.</p>
+            <ul class="regions" aria-label="Markets with active buyers">
+                <li><span class="regions__dot"></span><b>United Arab Emirates</b><small>Distributor, Dubai</small></li>
+                <li><span class="regions__dot"></span><b>Nepal</b><small>Importer</small></li>
+                <li><span class="regions__dot"></span><b>Sri Lanka</b><small>Active market</small></li>
+                <li><span class="regions__dot"></span><b>South Africa</b><small>Active market</small></li>
+                <li><span class="regions__dot"></span><b>Qatar</b><small>Active market</small></li>
+                <li class="is-new"><span class="regions__dot"></span><b>Expanding to new markets</b><small>Appointing partners in South-East Asia and CIS &amp; Central Asia</small></li>
             </ul>
             <div class="reach__docs">
                 <span class="reach__docs-ic"><i class="ic ic-shield"></i></span>
-                <div><b>Need our WHO-GMP certificate or a CoA?</b><span>We send certificates and product documents for your registration file on request.</span></div>
-                <button class="btn btn--gold btn--sm" data-wa="docs"><i class="ic ic-wa"></i> Request documents</button>
+                <div><b>Need our WHO-GMP certificate or a CoA?</b><span>Certificates and product documents are shared with every quote, ready for your registration file.</span></div>
             </div>
         </div>
         <div class="globe-stage" id="globe-stage" aria-hidden="true">
@@ -237,10 +243,10 @@
                 </dl>
             </div>
             <div class="meet__card meet__card--call">
-                <span class="meet__call-ic"><i class="ic ic-wa"></i></span>
+                <span class="meet__call-ic"><i class="ic ic-phone"></i></span>
                 <b class="meet__event">Can't make a show?</b>
-                <p>Book a call with our export team. We'll walk you through products, pricing and documents.</p>
-                <button class="btn btn--wa btn--sm" data-wa="meeting"><i class="ic ic-wa"></i> Book a call</button>
+                <p>Talk to our export desk. We'll walk you through products, pricing and documents for your market.</p>
+                <a class="btn btn--wa btn--sm" href="tel:+919560369222"><i class="ic ic-phone"></i> Call the export desk</a>
             </div>
         </div>
     </div>
@@ -255,8 +261,7 @@
                 <h2 data-split>Pick your sizes. <em>We'll quote the lot.</em></h2>
             </div>
             <div class="sec__aside">
-                <p>Open any product for its sizes. The ones you pick go straight into your WhatsApp enquiry.</p>
-                <a class="btn btn--line" href="downloads/CHW-Chase-Plus-Surgical-Range.xlsx" download data-dl="surgical"><i class="ic ic-sheet"></i> All 37 SKUs (.xlsx)</a>
+                <p>Open any product for its sizes. The ones you pick go straight into your enquiry sheet.</p>
             </div>
         </header>
         <div class="range__grid" id="range-grid"></div>
@@ -285,7 +290,7 @@
                     <li class="pl__item rv"><span class="pl__ic"><i class="ic ic-file"></i></span><div><h3>Export-ready documents</h3><p>Certificates and product documents for your registration file.</p></div></li>
                 </ul>
                 <div class="pl__cta">
-                    <button class="btn btn--wa btn--lg" data-wa="privatelabel"><i class="ic ic-wa"></i> Start your private label</button>
+                    <a class="btn btn--gold btn--lg" href="#enquire" data-sheet="nutra"><i class="ic ic-file"></i> Start your private label</a>
                     <a class="btn btn--line" href="downloads/CHW-Nutraceutical-Formulations.xlsx" download data-dl="nutra"><i class="ic ic-sheet"></i> All 85 formulations <small>.xlsx</small></a>
                 </div>
             </div>
@@ -298,18 +303,17 @@
     <div class="wrap">
         <header class="sec__head sec__head--center">
             <span class="eyebrow eyebrow--light">How it works</span>
-            <h2 data-split>From WhatsApp message <em>to shipped container.</em></h2>
+            <h2 data-split>From enquiry sheet <em>to shipped container.</em></h2>
         </header>
         <div class="steps-wrap">
             <div class="track" aria-hidden="true"><span class="track__fill"></span></div>
             <ol class="steps">
-                <li class="step"><span class="step__node"><i class="ic ic-wa"></i></span><div class="step__text"><span class="step__n">Step 01</span><h3>Send your requirement</h3><p>Products, sizes and quantities, straight from this page into WhatsApp.</p></div></li>
+                <li class="step"><span class="step__node"><i class="ic ic-wa"></i></span><div class="step__text"><span class="step__n">Step 01</span><h3>Fill the enquiry sheet</h3><p>Six quick details and the products you picked open in WhatsApp, ready to send.</p></div></li>
                 <li class="step"><span class="step__node"><i class="ic ic-file"></i></span><div class="step__text"><span class="step__n">Step 02</span><h3>Get pricing &amp; samples</h3><p>Export pricing, MOQ and lead time for your destination, with samples on request.</p></div></li>
                 <li class="step"><span class="step__node"><i class="ic ic-wand"></i></span><div class="step__text"><span class="step__n">Step 03</span><h3>Approve specs &amp; artwork</h3><p>Confirm sizes and packing, or your private-label artwork and formula.</p></div></li>
                 <li class="step"><span class="step__node"><i class="ic ic-ship"></i></span><div class="step__text"><span class="step__n">Step 04</span><h3>We source &amp; ship</h3><p>Quality-checked and shipped with export documentation.</p></div></li>
             </ol>
         </div>
-        <div class="process__cta"><button class="btn btn--wa btn--lg btn--magnet" data-wa="general"><i class="ic ic-wa"></i> Start step 01 now</button></div>
     </div>
 </section>
 
@@ -342,14 +346,10 @@
                 <li class="why-card">
                     <span class="why-card__ic" aria-hidden="true"><i class="ic ic-box"></i></span>
                     <span class="why-card__n">04</span>
-                    <h3>Flexible MOQs, samples first</h3>
-                    <p>Start with a trial order and approve samples before bulk.</p>
+                    <h3>Clear minimums, samples first</h3>
+                    <p>Minimums are listed upfront, and you approve samples before the bulk order.</p>
                 </li>
         </ol>
-        <div class="why__cta">
-            <button class="btn btn--gold btn--lg btn--magnet" data-wa="general"><i class="ic ic-wa"></i> Talk to our export desk</button>
-            <span>Direct line to our export desk · <span data-wa-number>+91 95603 69222</span></span>
-        </div>
     </div>
 </section>
 
@@ -359,7 +359,7 @@
         <div class="dl__copy">
             <span class="eyebrow eyebrow--light">Downloads</span>
             <h2 data-split>The full range, <em>in two spreadsheets.</em></h2>
-            <p class="sec__lead">120+ products across Chase+ surgical sizes and nutraceutical formulations, with packing, composition and benefits. Fill the “Your quantity” column and send it back on WhatsApp for a quote.</p>
+            <p class="sec__lead">Every Chase+ surgical size and nutraceutical formulation, with packing, composition and benefits. Fill the “Your quantity” column and share it with the export desk after you send the enquiry sheet.</p>
             <ul class="dl__list">
                 <li><a href="downloads/CHW-Chase-Plus-Surgical-Range.xlsx" download data-dl="surgical" data-card="dl-surgical"><i class="ic ic-sheet"></i><span><b>Chase+ surgical range</b><small>37 SKUs · 9 KB</small></span><i class="ic ic-download"></i></a></li>
                 <li><a href="downloads/CHW-Nutraceutical-Formulations.xlsx" download data-dl="nutra" data-card="dl-nutra"><i class="ic ic-sheet"></i><span><b>Nutraceutical formulations</b><small>85 formulas · 17 KB</small></span><i class="ic ic-download"></i></a></li>
@@ -382,46 +382,67 @@
             <div class="faq__desk">
                 <p class="faq__status" data-desk-status data-on="Export desk online now" data-off="Replies within one business day"><span class="pulse"></span> <span data-desk-text>Export desk on WhatsApp</span></p>
                 <h3>Still have a question?</h3>
-                <p class="faq__desk-lead">Tap one to start a WhatsApp chat with a person on our export desk.</p>
-                <div class="faq__quick">
-                    <button class="chip-q" data-wa-quick="Please share your export price list and MOQ for my country.">Price list for my country <i class="ic ic-arrow"></i></button>
-                    <button class="chip-q" data-wa-quick="What are the MOQ and lead time for a first order?">MOQ &amp; lead time <i class="ic ic-arrow"></i></button>
-                    <button class="chip-q" data-wa-quick="I would like samples before placing a bulk order.">Samples before bulk <i class="ic ic-arrow"></i></button>
-                    <button class="chip-q" data-wa-quick="Please share your WHO-GMP certificate and product documents (CoA) for our registration file.">Registration documents <i class="ic ic-arrow"></i></button>
-                </div>
+                <p class="faq__desk-lead">Fill the enquiry sheet and we reply within one business day (IST) with pricing, lead time and certificates.</p>
                 <div class="faq__desk-foot">
-                    <button class="btn btn--wa" data-wa="general"><i class="ic ic-wa"></i> Ask on WhatsApp</button>
-                    <span class="faq__num"><small>or message</small><b data-wa-number></b></span>
+                    <a class="btn btn--gold" href="#enquire" data-sheet><i class="ic ic-file"></i> Fill the enquiry sheet</a>
+                    <a class="faq__call" href="tel:+919560369222"><i class="ic ic-phone"></i> Call the export desk</a>
                 </div>
             </div>
         </aside>
         <div class="faq__list">
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">01</span><span class="faq__q">What is your minimum order quantity?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>MOQs depend on the product, pack and destination. Share your quantity in the enquiry and we will confirm the lowest workable MOQ. Trial orders for new markets are welcome.</p></div></details>
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">02</span><span class="faq__q">Can I sell these products under my own brand?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Our 85 nutraceutical formulations are available for private label, and we can discuss OEM packing for surgical products. Message us your brand and the formulations you want, and we will take it from there.</p></div></details>
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">03</span><span class="faq__q">Do you provide samples?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Tick “Samples” in the WhatsApp enquiry and tell us which products you need. We confirm sample terms and courier details on chat.</p></div></details>
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">04</span><span class="faq__q">Which export documents do you support?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>We are a WHO-GMP certified global healthcare supplier and support the standard export documentation importers need. Tell us your country and we will confirm the documents required for registration and clearance.</p></div></details>
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">05</span><span class="faq__q">Can I combine surgical and nutraceutical products in one shipment?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Both ranges come from CHW, so you can consolidate them into a single order, invoice and shipment.</p></div></details>
-            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">06</span><span class="faq__q">How fast do you reply?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Our export desk works on WhatsApp during Indian business hours (IST). Enquiries sent outside these hours are answered the next working day.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">01</span><span class="faq__q">What is your minimum order quantity?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Nutraceuticals start at 500 tubs, hydration sachets at 20,000, syringes at 300,000 pieces, crepe and adhesive bandages at 10,000 boxes and nebulizers at 5,000 boxes per order. For other lines, the export desk confirms the minimum with your quote.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">02</span><span class="faq__q">What is the lead time?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Lead time depends on the product, pack and destination. The export desk confirms it with your quote.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">03</span><span class="faq__q">Can I sell these products under my own brand?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Our 85 nutraceutical formulations are available for private label, and we can discuss OEM packing for surgical products. Message us your brand and the formulations you want, and we will take it from there.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">04</span><span class="faq__q">Do you provide samples?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Tick “Samples” in the WhatsApp enquiry and tell us which products you need. We confirm sample terms and courier details on chat.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">05</span><span class="faq__q">Which export documents do you support?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>WHO-GMP, ISO 9001, HACCP and FSSAI certificates, NABL-accredited test reports, and the export documents your destination requires. They are shared with every quote.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">06</span><span class="faq__q">Can I combine surgical and nutraceutical products in one shipment?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Yes. Both ranges come from CHW, so you can consolidate them into a single order, invoice and shipment.</p></div></details>
+            <details class="faq__item"><summary><i class="faq__rule" aria-hidden="true"></i><span class="faq__n" aria-hidden="true">07</span><span class="faq__q">How fast do you reply?</span><span class="faq__ic" aria-hidden="true"><i></i></span></summary><div class="faq__a"><p>Our export desk works on WhatsApp during Indian business hours (IST). Enquiries sent outside these hours are answered the next working day.</p></div></details>
         </div>
     </div>
 </section>
 
-<!-- ═════════ FINAL CTA ═════════ -->
-<section class="final" id="enquire">
-    <div class="final__bg" aria-hidden="true"></div>
-    <div class="wrap final__in">
-        <span class="eyebrow eyebrow--light">Ready when you are</span>
-        <h2 data-split>Your next shipment starts <em>with one message.</em></h2>
-        <p>Tell us what you need and we'll reply on WhatsApp with pricing, MOQ and lead time.</p>
-        <button class="btn btn--wa btn--xl btn--magnet" data-wa="general"><i class="ic ic-wa"></i> Start my WhatsApp enquiry</button>
-        <div class="final__quick">
-            <span>Or ask straight away:</span>
-            <button class="qchip" data-wa="pricelist">Export price list</button>
-            <button class="qchip" data-wa="samples">Samples</button>
-            <button class="qchip" data-wa="privatelabel">Private label</button>
-            <button class="qchip" data-wa="surgical">Chase+ surgical range</button>
+<!-- ═════════ EXPORT ENQUIRY SHEET ═════════ -->
+<section class="sheet-sec" id="enquire" aria-labelledby="sheet-title">
+    <div class="wrap sheet-sec__grid">
+        <div class="sheet-sec__intro">
+            <span class="eyebrow eyebrow--light">Export enquiry sheet</span>
+            <h2 id="sheet-title" data-split>Six details. <em>The right price list.</em></h2>
+            <p>Share six details so we can send the right price list for your market.</p>
+            <ol class="sheet-steps">
+                <li>Your details open in WhatsApp, ready to send.</li>
+                <li>We reply within one business day (IST) with pricing, lead time and certificates.</li>
+                <li>Samples on request, then a consolidated shipment with full export documents.</li>
+            </ol>
+            <p class="sheet-sec__call">Prefer to talk first? <a href="tel:+919560369222"><i class="ic ic-phone"></i> Call the export desk</a></p>
         </div>
-        <p class="final__num"><i class="ic ic-wa"></i> <span data-wa-number>+91 95603 69222</span></p>
+        <div class="sheet" id="enquiry-sheet">
+            <form class="sheet__form" novalidate>
+                <div class="sheet__items" data-items></div>
+                <label class="field"><span>Company name</span><input name="company" autocomplete="organization" placeholder="Your registered company name" required></label>
+                <fieldset><legend>What best describes you?</legend><div class="chips"><label class="chip"><input type="radio" name="buyer" value="Importer / distributor"><span>Importer / distributor</span></label><label class="chip"><input type="radio" name="buyer" value="Private-label brand owner"><span>Private-label brand owner</span></label><label class="chip"><input type="radio" name="buyer" value="Hospital or institutional buyer"><span>Hospital or institutional buyer</span></label><label class="chip"><input type="radio" name="buyer" value="Pharmacy chain"><span>Pharmacy chain</span></label><label class="chip"><input type="radio" name="buyer" value="Not a buyer (student, job, vendor)"><span>Not a buyer (student, job, vendor)</span></label></div></fieldset>
+                <p class="sheet__note" data-not-buyer hidden>This sheet is for bulk export buyers. For jobs, vendor or student enquiries, please use our <a href="../contact.html">contact page</a>.</p>
+                <fieldset><legend>Which range do you need?</legend><div class="chips"><label class="chip"><input type="radio" name="range" value="Surgical disposables"><span>Surgical disposables</span></label><label class="chip"><input type="radio" name="range" value="Private-label nutraceuticals"><span>Private-label nutraceuticals</span></label><label class="chip"><input type="radio" name="range" value="Both in one container"><span>Both in one container</span></label><label class="chip"><input type="radio" name="range" value="Hydration sachets / nebulizers"><span>Hydration sachets / nebulizers</span></label></div></fieldset>
+                <fieldset><legend>What order volume are you planning?</legend><div class="chips"><label class="chip"><input type="radio" name="volume" value="At minimum order"><span>At minimum order</span></label><label class="chip"><input type="radio" name="volume" value="Above minimum order"><span>Above minimum order</span></label><label class="chip"><input type="radio" name="volume" value="Full container (FCL)"><span>Full container (FCL)</span></label></div></fieldset>
+                <fieldset><legend>Do you hold an import licence for these products?</legend><div class="chips"><label class="chip"><input type="radio" name="licence" value="Yes"><span>Yes</span></label><label class="chip"><input type="radio" name="licence" value="In process"><span>In process</span></label><label class="chip"><input type="radio" name="licence" value="No"><span>No</span></label></div></fieldset>
+                <label class="field"><span>Which country will you import into?</span><input name="country" autocomplete="country-name" placeholder="e.g. United Arab Emirates" required></label>
+                <button class="btn btn--wa btn--xl btn--block" type="submit" disabled><i class="ic ic-wa"></i> Send enquiry on WhatsApp</button>
+                <p class="sheet__missing" data-missing aria-live="polite">Still needed: company name, buyer type, country, range, order volume, import licence.</p>
+            </form>
+            <div class="sheet__done" data-done hidden>
+                <div class="done__mark"><i class="ic ic-check"></i></div>
+                <h3 class="done__title" tabindex="-1" data-done-title>Your enquiry is ready</h3>
+                <p class="done__lead" data-done-lead></p>
+                <div class="done__qr" data-done-qr hidden>
+                    <div class="done__code" data-qr></div>
+                    <div class="done__qrtext"><b>Continue on your phone</b><span>Point your phone camera at the code and WhatsApp opens with your enquiry filled in.</span></div>
+                </div>
+                <div class="done__actions">
+                    <button class="btn btn--wa btn--lg" data-done-open><i class="ic ic-wa"></i> <span data-done-open-label>Open WhatsApp again</span></button>
+                    <button class="btn btn--line" data-done-copy><i class="ic ic-copy"></i> Copy message</button>
+                </div>
+                <p class="done__fine"><button class="link" data-done-edit>Edit enquiry</button></p>
+            </div>
+        </div>
     </div>
 </section>
 </main>
@@ -442,32 +463,22 @@
         </div>
         <div>
             <h4>Export desk</h4>
-            <p><button class="foot__wa" data-wa="general"><i class="ic ic-wa"></i> <span data-wa-number>+91 95603 69222</span></button><br><span class="foot__hours">Replies within one business day (IST)</span></p>
+            <p><a class="foot__wa" href="tel:+919560369222"><i class="ic ic-phone"></i> <span data-wa-number>+91 95603 69222</span></a><br><span class="foot__hours">WhatsApp or call · Replies within one business day (IST)</span></p>
         </div>
     </div>
     <div class="wrap foot__base"><span>© <span data-year>2026</span> Chase Healthcare &amp; Wellness Pvt. Ltd.</span><a href="../privacy-policy.html">Privacy policy</a></div>
 </footer>
 
-<!-- Floating: enquiry list + WhatsApp -->
-<button class="list-fab" data-open-list aria-label="Open enquiry list" aria-expanded="false" aria-controls="list-drawer"><i class="ic ic-list"></i><span class="badge" data-list-count hidden>0</span></button>
-<button class="wa-fab" data-wa="general" aria-label="Enquire on WhatsApp"><i class="ic ic-wa"></i></button>
-
-<aside class="drawer glass glass--dark" id="list-drawer" aria-hidden="true" aria-label="Enquiry list">
-    <header><h3>Your enquiry list</h3><button class="icon-btn" data-list-close aria-label="Close list"><i class="ic ic-x"></i></button></header>
-    <ul data-list-body></ul>
-    <footer><button class="btn btn--wa btn--lg btn--block" data-list-send><i class="ic ic-wa"></i> Send list on WhatsApp</button></footer>
-</aside>
-
 <!-- Mobile action bar -->
 <nav class="mbar" aria-label="Quick actions">
-    <button data-wa="general" class="mbar__wa"><i class="ic ic-wa"></i> WhatsApp enquiry</button>
-    <button data-open-list><i class="ic ic-list"></i> List <span class="badge" data-list-count hidden>0</span></button>
+    <a href="#enquire" data-sheet class="mbar__main"><i class="ic ic-file"></i> Enquiry sheet <span class="badge" data-list-count hidden>0</span></a>
+    <a href="tel:+919560369222" aria-label="Call the export desk"><i class="ic ic-phone"></i> Call</a>
     <a href="#downloads"><i class="ic ic-download"></i> .xlsx</a>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><style>.rv{opacity:1!important;transform:none!important}.stage-loader,.hotspot,.hero__hint{display:none}</style></noscript>
-<script type="module" src="assets/js/main.js?v=mwf067d6"></script>
+<script type="module" src="assets/js/main.js?v=mx4czzia"></script>
 </body>
 </html>

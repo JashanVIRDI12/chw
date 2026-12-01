@@ -9,15 +9,13 @@ import { loadImage } from './textures.js';
 
 const D = Math.PI / 180;
 const INDIA = [28.5, 77.4];
-// One arc per export region listed on chw.co.in/global-business (Middle East, Africa,
-// Europe, Asia active; South-East Asia and CIS as new partner markets).
+// One arc per market with active buyers, as listed in the "Markets with active buyers today" section.
 export const REGIONS = [
-    { name: 'Middle East', at: [24.5, 50.5] },
-    { name: 'Africa', at: [3, 25] },
-    { name: 'Europe', at: [49, 10] },
-    { name: 'South Asia', at: [25.5, 88] },
-    { name: 'South-East Asia', at: [13, 106], target: true },
-    { name: 'CIS & Central Asia', at: [47, 68], target: true }
+    { name: 'United Arab Emirates', at: [25.2, 55.3] },
+    { name: 'Nepal', at: [27.7, 85.3] },
+    { name: 'Sri Lanka', at: [6.9, 79.9] },
+    { name: 'South Africa', at: [-26.2, 28.0] },
+    { name: 'Qatar', at: [25.3, 51.5] }
 ];
 const MARKETS = REGIONS.map(r => r.at);
 

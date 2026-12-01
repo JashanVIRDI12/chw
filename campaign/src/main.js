@@ -4,7 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import surgical from './data/surgical.json';
 import nutra from './data/nutra.json';
-import { addToList, onListChange, openComposer, openWhatsApp, buildMessage, removeFromList, getList, track, esc, WA_DISPLAY } from './ui/enquiry.js';
+import { addToList, onListChange, initSheet, openSheet, track, esc, WA_DISPLAY } from './ui/enquiry.js';
 import { openPanel, closePanel, isPanelOpen } from './ui/panel.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -73,8 +73,8 @@ function surgicalHTML(p) {
         <div><dt>Origin</dt><dd>India · WHO-GMP certified</dd></div>
       </dl>
       <div class="pp__actions">
-        <button class="btn btn--wa btn--lg" data-act="enquire">${ic('wa')} <span>Enquire<span class="pp__long"> on WhatsApp</span></span></button>
-        <button class="btn btn--glass" data-act="add">${ic('plus')} <span>Add to<span class="pp__long"> enquiry</span> list</span></button>
+        <button class="btn btn--gold btn--lg" data-act="enquire">${ic('file')} <span>Enquire<span class="pp__long"> about this</span></span></button>
+        <button class="btn btn--glass" data-act="add">${ic('plus')} <span>Add to<span class="pp__long"> enquiry</span> sheet</span></button>
       </div>
       <a class="pp__dl" href="${DL.surgical}" download data-dl="surgical">${ic('sheet')} Full Chase+ size list (.xlsx)</a>`;
 }
@@ -85,7 +85,7 @@ function surgicalItem(p, root) {
 
 function bindSurgical(p) {
     return (root) => {
-        $('[data-act="enquire"]', root).onclick = () => openComposer([surgicalItem(p, root)]);
+        $('[data-act="enquire"]', root).onclick = () => goToSheet({ items: [surgicalItem(p, root)], range: 'surgical' });
         $('[data-act="add"]', root).onclick = (e) => { addToList(surgicalItem(p, root)); flashAdded(e.currentTarget); };
     };
 }
@@ -97,14 +97,14 @@ function privateLabelHTML() {
       <p class="pp__lead">${NUTRA.length} ready formulations across ${Object.keys(nutra.categories).length} health categories in capsules, tablets and powders, packed under your label.</p></div>
       <ul class="pp__feats">${['Your logo & label artwork', 'Capsules · tablets · powders', 'Export documentation support', 'Samples before bulk order'].map(f => `<li>${ic('check')}${f}</li>`).join('')}</ul>
       <div class="pp__actions">
-        <button class="btn btn--wa btn--lg" data-act="enquire">${ic('wa')} <span>Enquire<span class="pp__long"> on WhatsApp</span></span></button>
-        <button class="btn btn--gold" data-act="studio">${ic('wand')} <span>See<span class="pp__long"> your</span> label<span class="pp__long"> in 3D</span></span></button>
+        <button class="btn btn--gold btn--lg" data-act="enquire">${ic('file')} <span>Enquire<span class="pp__long"> about private label</span></span></button>
+        <button class="btn btn--glass" data-act="studio">${ic('wand')} <span>See<span class="pp__long"> your</span> label<span class="pp__long"> in 3D</span></span></button>
       </div>
       <a class="pp__dl" href="${DL.nutra}" download data-dl="nutra">${ic('sheet')} All ${NUTRA.length} formulations (.xlsx)</a>`;
 }
 function bindPrivateLabel(root) {
     $('[data-act="studio"]', root).onclick = () => { closePanel(); setTimeout(() => scrollToId('studio'), 250); };
-    $('[data-act="enquire"]', root).onclick = () => openComposer([], { intent: 'I am interested in private-label nutraceuticals under my own brand.', needs: ['Export price list', 'MOQ details', 'Private label artwork'] });
+    $('[data-act="enquire"]', root).onclick = () => goToSheet({ range: 'nutra', note: 'Interested in: private-label nutraceuticals under our own brand.' });
 }
 
 function studioHTML() {
@@ -116,13 +116,13 @@ function studioHTML() {
       <div class="pp__block"><h4>Key benefits</h4><ul class="pp__feats">${f.benefits.map(b => `<li>${ic('check')}${esc(b)}</li>`).join('')}</ul></div>`
         : `<p class="pp__fine">Custom formula? Share your composition and we will check feasibility.</p>`}
       <div class="pp__actions">
-        <button class="btn btn--wa btn--lg" data-act="enquire">${ic('wa')} <span>Send<span class="pp__long"> this</span> label<span class="pp__long"> on WhatsApp</span></span></button>
-        <button class="btn btn--glass" data-act="add">${ic('plus')} Add to list</button>
+        <button class="btn btn--gold btn--lg" data-act="enquire">${ic('file')} <span>Enquire<span class="pp__long"> about this label</span></span></button>
+        <button class="btn btn--glass" data-act="add">${ic('plus')} Add to sheet</button>
       </div>`;
 }
 const labelItem = () => ({ type: 'label', id: 'label', name: `Private label ${studio.product}`, product: studio.product, brand: studio.brand || 'Your Brand', format: studio.format });
 function bindStudio(root) {
-    $('[data-act="enquire"]', root).onclick = () => openComposer([labelItem()], { needs: ['Export price list', 'MOQ details', 'Private label artwork', 'Samples'] });
+    $('[data-act="enquire"]', root).onclick = () => goToSheet({ items: [labelItem()], range: 'nutra' });
     $('[data-act="add"]', root).onclick = (e) => { addToList(labelItem()); flashAdded(e.currentTarget); };
 }
 
@@ -187,7 +187,7 @@ function flashAdded(btn) {
     btn.classList.add('is-done');
     btn.innerHTML = `${ic('check')} Added to list`;
     setTimeout(() => { btn.classList.remove('is-done'); btn.innerHTML = old; }, 1600);
-    const fab = $('.list-fab');
+    const fab = $('.nav__sheet');
     if (fab && !reduced) gsap.fromTo(fab, { scale: 1.25 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, .4)' });
 }
 
@@ -222,7 +222,7 @@ function initSmoothScroll() {
     // in-page links glide to their section
     document.addEventListener('click', e => {
         const a = e.target.closest('a[href^="#"]');
-        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+        if (!a || a.hasAttribute('data-sheet') || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
         const id = a.getAttribute('href').slice(1);
         const el = id && document.getElementById(id);
         if (!el) return;
@@ -254,7 +254,7 @@ function renderRange() {
     cards.push(`
       <a class="rcard rcard--dl rv" href="${DL.surgical}" download data-dl="surgical">
         <span class="rcard__dlic">${ic('sheet')}<b>XLSX</b></span>
-        <span class="rcard__dlbody"><small>Full Chase+ list</small><strong>All 37 SKUs in one sheet</strong><span>Every size and pack, including gauze thaan, roll bandages, gamjee rolls and more. Add your quantities and send it back on WhatsApp.</span></span>
+        <span class="rcard__dlbody"><small>Full Chase+ list</small><strong>All 37 SKUs in one sheet</strong><span>Every size and pack, including gauze thaan, roll bandages, gamjee rolls and more. Add your quantities and share it after you send the enquiry sheet.</span></span>
         <span class="btn btn--gold btn--sm">${ic('download')} Download Excel</span>
       </a>`);
     grid.innerHTML = cards.join('');
@@ -263,7 +263,7 @@ function renderRange() {
         if (!card) return;
         const p = SURG[card.dataset.id];
         if (e.target.closest('[data-details]')) openDetails(p.id);
-        else if (e.target.closest('[data-enquire]')) openComposer([surgicalItem(p)]);
+        else if (e.target.closest('[data-enquire]')) goToSheet({ items: [surgicalItem(p)], range: 'surgical' });
     });
 }
 
@@ -304,46 +304,29 @@ function initDeskStatus() {
     });
 }
 
-/* ───────────── Enquiry list (FAB + drawer) ───────────── */
-function initList() {
-    const fab = $('.list-fab'), badge = $$('[data-list-count]'), drawer = $('#list-drawer');
-    onListChange(list => {
-        badge.forEach(b => { b.textContent = list.length; b.hidden = !list.length; });
-        fab.classList.toggle('has-items', list.length > 0);
-        const body = $('[data-list-body]', drawer);
-        body.innerHTML = list.length ? list.map((it, i) => `
-          <li><div><strong>${esc(it.type === 'label' ? `${it.product} · ${it.brand}` : it.name)}</strong><small>${esc(it.type === 'surgical' ? ((it.skus || []).join(' / ') || 'All sizes') : it.type === 'label' ? `${it.format} · design as per requirements` : it.pack || '')}</small></div>
-          <button class="icon-btn icon-btn--sm" data-rm="${i}" aria-label="Remove">${ic('x')}</button></li>`).join('')
-            : `<li class="empty">Your list is empty. Add products with ${ic('plus')} and send them all in one WhatsApp message.</li>`;
-        $('[data-list-send]', drawer).disabled = !list.length;
-    });
-    const toggle = (open) => {
-        drawer.classList.toggle('is-open', open);
-        drawer.setAttribute('aria-hidden', !open);
-        fab.setAttribute('aria-expanded', open);
-    };
-    $$('[data-open-list]').forEach(b => b.addEventListener('click', () => toggle(!drawer.classList.contains('is-open'))));
-    drawer.addEventListener('click', e => {
-        const rm = e.target.closest('[data-rm]');
-        if (rm) removeFromList(+rm.dataset.rm);
-        if (e.target.closest('[data-list-close]')) toggle(false);
-        if (e.target.closest('[data-list-send]')) { toggle(false); openComposer(null); }
-    });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+/* ───────────── Enquiry sheet ───────────── */
+// Products picked on the page show as a count on the "Enquiry sheet" buttons (nav + phone bar).
+function initBadges() {
+    const badges = $$('[data-list-count]');
+    onListChange(list => badges.forEach(b => { b.textContent = list.length; b.hidden = !list.length; }));
+}
+
+// Close any open product panel first (the page is frozen behind it), then go to the sheet.
+function goToSheet(opts = {}) {
+    if (isPanelOpen()) { closePanel(); setTimeout(() => openSheet(opts), 650); }
+    else openSheet(opts);
+}
+
+// Glide to the sheet, then hand focus to the first empty detail
+function scrollToSheet(done) {
+    // phones stack the intro above the form, so go straight to the form there
+    const el = isNarrow() ? $('#enquiry-sheet') : $('#enquire');
+    if (!el) return done();
+    const go = () => scrollThen(el.getBoundingClientRect().top + scrollY - navBottom() - 8, done);
+    if (lenis && lenis.isStopped) setTimeout(go, 300); else go();
 }
 
 /* ───────────── Global buttons ───────────── */
-const PRESET = {
-    general: [[], {}],
-    pricelist: [[], { intent: 'Please share your export price list.', needs: ['Export price list', 'MOQ details'] }],
-    surgical: [[], { intent: 'I am interested in your Chase+ surgical & medical range.', needs: ['Export price list', 'MOQ details', 'Samples'] }],
-    privatelabel: [[], { intent: 'I want to launch nutraceuticals under my own brand (private label).', needs: ['MOQ details', 'Private label artwork', 'Samples'] }],
-    samples: [[], { intent: 'I would like to request samples.', needs: ['Samples', 'Export price list'] }],
-    docs: [[], { intent: 'Please share your WHO-GMP certificate and product documents (CoA) for our registration file.', needs: ['Export documents'] }],
-    meeting: [[], { intent: 'I would like to schedule a call with your export team.', needs: ['Export price list'] }],
-    list: [null, {}]
-};
-
 // FAQ: one answer open at a time. Heights tween to "auto", answer lines rise out of masks, the plus spins
 // into a cross, and the question crossing mid-screen gets its number highlighted.
 function initFaq() {
@@ -401,7 +384,7 @@ function initFaq() {
         .from('.faq__ic', { scale: 0, rotate: -120, duration: 1, stagger: 0.07, ease: 'back.out(2)' }, 0.35);
     gsap.timeline({ scrollTrigger: { trigger: '.faq__desk', start: 'top 85%' }, defaults: { ease: 'expo.out' } })
         .from('.faq__desk', { y: 40, opacity: 0, duration: 1.1 })
-        .from('.faq__desk > :not(.faq__quick), .chip-q', { y: 14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.2);
+        .from('.faq__desk > *', { y: 14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.2);
 }
 
 // "Drag to turn" hints fade out once the visitor has touched the stage
@@ -411,24 +394,16 @@ function initDragHints() {
 
 function initActions() {
     document.addEventListener('click', e => {
-        const b = e.target.closest('[data-wa]');
+        const b = e.target.closest('[data-sheet]');
         if (b) {
             e.preventDefault();
-            const kind = b.dataset.wa;
-            const preset = PRESET[kind] || [[], {}];
-            openComposer(preset[0], preset[1]);
-        }
-        const wi = e.target.closest('[data-wa-item]');
-        if (wi && SURG[wi.dataset.waItem]) openComposer([surgicalItem(SURG[wi.dataset.waItem])]);
-        const q = e.target.closest('[data-wa-quick]');
-        if (q) {
-            e.preventDefault();
-            openWhatsApp(buildMessage([], { intent: q.dataset.waQuick }), { source: 'quick' });
+            document.body.classList.remove('nav-open');
+            goToSheet({ range: b.dataset.sheet || '' });
         }
         const d = e.target.closest('[data-dl]');
         if (d) {
             track('file_download', { file: d.dataset.dl });
-            toast(`Downloading… Need export prices? <button class="link" data-wa="pricelist">Ask on WhatsApp</button>`);
+            toast(`Downloading… Ready to order? <a class="link" href="#enquire" data-sheet>Fill the enquiry sheet</a>`);
         }
         const hs = e.target.closest('[data-focus]');
         if (hs && window.__stages?.hero) {
@@ -453,6 +428,7 @@ function initMotion() {
     const nav = $('.nav');
     ScrollTrigger.create({ start: 80, onUpdate: s => nav.classList.toggle('is-solid', s.scroll() > 80) });
     ScrollTrigger.create({ trigger: '#proof', start: 'top 60%', onEnter: () => document.body.classList.add('show-bar'), onLeaveBack: () => document.body.classList.remove('show-bar') });
+    ScrollTrigger.create({ trigger: '#enquire', start: 'top 85%', end: 'bottom top', onToggle: st => document.body.classList.toggle('at-sheet', st.isActive) });
 
     initMarquee();
     initWhy();
@@ -651,7 +627,7 @@ function downloadFile(href, key) {
     a.href = href; a.download = '';
     document.body.appendChild(a); a.click(); a.remove();
     track('file_download', { file: key });
-    toast(`Downloading… Need export prices? <button class="link" data-wa="pricelist">Ask on WhatsApp</button>`);
+    toast(`Downloading… Ready to order? <a class="link" href="#enquire" data-sheet>Fill the enquiry sheet</a>`);
 }
 
 // Data-saver, 2G or low-memory phones get the static product photos instead of 3D.
@@ -739,7 +715,8 @@ function init() {
     renderRange();
     initSmoothScroll();
     initDeskStatus();
-    initList();
+    initBadges();
+    initSheet({ scrollTo: scrollToSheet });
     initActions();
     initDragHints();
     initFaq();

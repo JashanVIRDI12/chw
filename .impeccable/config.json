@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-30T07:54:37.233Z",
+        "reason": "Claude triage: Inter is the brand UI font shared with the main chw.co.in site (campaign tokens follow the main site)"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "campaign/index.html"
+        ],
+        "createdAt": "2026-11-30T07:54:47.731Z",
+        "reason": "Claude triage: Cormorant italic emphasis is the campaign's deliberate heading system, used on every section the user reviewed this session"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "campaign/index.html"
+        ],
+        "createdAt": "2026-11-30T07:54:47.745Z",
+        "reason": "Claude triage: --cream #fbf6ea is a main chw.co.in brand token (emerald/night/gold/cream)"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "campaign/index.html"
+        ],
+        "createdAt": "2026-11-30T07:54:47.757Z",
+        "reason": "Claude triage: the only pulse is the live 'export desk online now' status, domain-appropriate motion"
+      }
+    ]
+  }
+}

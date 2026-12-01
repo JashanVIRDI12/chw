@@ -1,5 +1,5 @@
-// WhatsApp-only enquiries: an enquiry list (multi-product) plus a composer that
-// turns everything into one detailed, pre-filled WhatsApp message.
+// WhatsApp enquiries: products picked on the page plus one qualifying sheet (company, buyer type, country,
+// range, order volume, import licence) become a single pre-filled WhatsApp message.
 
 export const WA_NUMBER = '919560369222';
 export const WA_DISPLAY = '+91 95603 69222';
@@ -23,15 +23,16 @@ export const onListChange = fn => { subs.add(fn); fn(list); };
 
 const keyOf = it => it.type + ':' + it.id + ':' + (it.skus || []).join('|') + ':' + (it.brand || '') + (it.product || '');
 
-export function addToList(item) {
+export function addToList(item, { silent = false } = {}) {
     const k = keyOf(item);
     const existing = list.find(i => keyOf(i) === k);
     if (!existing) list = [...list, { ...item, qty: item.qty || '' }];
     emit();
-    track('add_to_enquiry', { item: item.name });
+    if (!silent) track('add_to_enquiry', { item: item.name });
     return !existing;
 }
 export function removeFromList(idx) { list = list.filter((_, i) => i !== idx); emit(); }
+export function setQty(idx, qty) { if (list[idx]) { list[idx] = { ...list[idx], qty }; store.set(LIST_KEY, list); } }
 export function clearList() { list = []; emit(); }
 export function getList() { return list; }
 
@@ -67,20 +68,18 @@ function describe(it) {
 }
 
 export function buildMessage(items, p) {
-    const out = [];
-    out.push('Hello CHW team,');
-    out.push(p.intent || 'I would like an export quotation for the following:');
+    const out = [SHEET_TAG, ''];
+    [['Company', p.company], ['Buyer type', p.buyer], ['Country', p.country], ['Range', p.range], ['Order volume', p.volume], ['Import licence', p.licence]]
+        .forEach(([k, v]) => out.push(`${k}: ${v || '-'}`));
     out.push('');
     if (items.length) {
-        out.push(`*ENQUIRY (${items.length} item${items.length > 1 ? 's' : ''})*`);
+        out.push(`*PRODUCTS (${items.length})*`);
         items.forEach((it, i) => describe(it).forEach((l, j) => out.push(j === 0 ? `${i + 1}. ${l}` : l)));
         out.push('');
     }
-    const extra = [['Country', p.country], ['Please send', (p.needs || []).join(', ')]].filter(([, v]) => v);
-    if (extra.length) {
-        extra.forEach(([k, v]) => out.push(`${k}: ${v}`));
-        out.push('');
-    }
+    if (p.intent) { out.push(p.intent); out.push(''); }
+    out.push('Please send the price list, lead time and certificates for my market.');
+    out.push('');
     out.push(`Sent from ${location.host || 'chw.co.in'}${location.pathname}${utm ? ' · ' + utm : ''}`);
     return out.join('\n');
 }
@@ -106,84 +105,127 @@ function launch(href) {
     a.remove();
 }
 
-/* ───────────── Composer dialog ───────────── */
-// Minimal by design: products + quantities, an optional country, send. What the opening button asked for
-// (price list, samples, documents…) still goes into the message without asking the buyer anything.
-let composer, currentItems = [], currentNeeds = [], fromList = false, lastFocus;
+/* ───────────── Export enquiry sheet (inline, #enquire) ───────────── */
+// Every enquiry goes through this sheet. WhatsApp only opens once all six qualifying details are in, and
+// every message starts with the same tag so the export desk can skip anything that arrives without it.
+export const SHEET_TAG = '*CHW EXPORT ENQUIRY SHEET*';
+const REQUIRED = [['company', 'company name'], ['buyer', 'buyer type'], ['country', 'country'], ['range', 'range'], ['volume', 'order volume'], ['licence', 'import licence']];
+const NOT_BUYER = 'Not a buyer (student, job, vendor)';
+export const RANGES = { surgical: 'Surgical disposables', nutra: 'Private-label nutraceuticals', both: 'Both in one container', extra: 'Hydration sachets / nebulizers' };
+
+let sheet, form, intent = '', scrollToSheet = () => {};
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-function buildComposer() {
-    composer = document.createElement('div');
-    composer.className = 'composer';
-    composer.setAttribute('role', 'dialog');
-    composer.setAttribute('aria-modal', 'true');
-    composer.setAttribute('aria-labelledby', 'composer-title');
-    composer.hidden = true;
-    composer.innerHTML = `
-      <div class="composer__scrim" data-close></div>
-      <div class="composer__sheet glass">
-        <header class="composer__head">
-          <div>
-            <span class="eyebrow eyebrow--wa"><i class="ic ic-wa"></i> WhatsApp enquiry</span>
-            <h3 id="composer-title">Tell us what you need</h3>
-            <p>Add quantities if you know them. We'll open WhatsApp with your message ready.</p>
-          </div>
-          <button class="icon-btn" data-close aria-label="Close"><i class="ic ic-x"></i></button>
-        </header>
-        <form class="composer__form" novalidate>
-          <div class="composer__items" data-items></div>
-          <label class="field"><span>Country <em>(optional)</em></span><input name="country" autocomplete="country-name" placeholder="Where should we ship?"></label>
-          <button class="btn btn--wa btn--xl" type="submit"><i class="ic ic-wa"></i> Send enquiry on WhatsApp</button>
-          <p class="composer__fine">Nothing is sent until you tap send in WhatsApp.</p>
-        </form>
-        <div class="composer__done" data-done hidden>
-          <div class="done__mark"><i class="ic ic-check"></i></div>
-          <h3 class="done__title" tabindex="-1" data-done-title>Your message is ready</h3>
-          <p class="done__lead" data-done-lead></p>
-          <div class="done__qr" data-done-qr hidden>
-            <div class="done__code" data-qr></div>
-            <div class="done__qrtext"><b>Continue on your phone</b><span>Point your phone camera at the code and WhatsApp opens with your enquiry filled in.</span></div>
-          </div>
-          <div class="done__actions">
-            <button class="btn btn--wa btn--lg" data-done-open><i class="ic ic-wa"></i> <span data-done-open-label>Open WhatsApp again</span></button>
-            <button class="btn btn--line" data-done-copy><i class="ic ic-copy"></i> Copy message</button>
-          </div>
-          <p class="done__fine">Or message us directly: <b>${WA_DISPLAY}</b> · <button class="link" data-done-edit>Edit enquiry</button></p>
+function readProfile() {
+    const fd = new FormData(form);
+    const v = k => String(fd.get(k) || '').trim();
+    return { company: v('company'), buyer: v('buyer'), country: v('country'), range: v('range'), volume: v('volume'), licence: v('licence'), intent };
+}
+
+function missing(p) { return REQUIRED.filter(([k]) => !p[k]).map(([, label]) => label); }
+
+function refresh() {
+    const p = readProfile();
+    const notBuyer = p.buyer === NOT_BUYER;
+    const need = missing(p);
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = notBuyer || need.length > 0;
+    sheet.querySelector('[data-not-buyer]').hidden = !notBuyer;
+    const m = sheet.querySelector('[data-missing]');
+    m.hidden = notBuyer || !need.length;
+    m.textContent = need.length ? `Still needed: ${need.join(', ')}.` : '';
+}
+
+function renderItems(items) {
+    const box = sheet.querySelector('[data-items]');
+    box.innerHTML = items.length ? `
+      <p class="sheet__label">Products you picked <small>add quantities if you know them</small></p>
+      ${items.map((it, i) => `
+      <div class="ci">
+        ${it.photo ? `<img src="${esc(it.photo)}" alt="" width="48" height="48">` : `<span class="ci__ph"><i class="ic ic-${it.type === 'surgical' ? 'cross' : 'capsule'}"></i></span>`}
+        <div class="ci__body">
+          <strong>${esc(it.type === 'label' ? `${it.product} · ${it.brand || 'Your Brand'}` : it.name)}</strong>
+          <small>${esc(it.type === 'surgical' ? ((it.skus || []).join(' / ') || 'All sizes') : it.type === 'label' ? `${it.format} · private label` : (it.pack || ''))}</small>
         </div>
-      </div>`;
-    document.body.appendChild(composer);
-    composer.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeComposer(); });
-    composer.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closeComposer();
-        if (e.key === 'Tab') trapTab(e, composer.querySelector('.composer__sheet'));
-    });
-    const form = composer.querySelector('form');
+        <input class="ci__qty" data-qty="${i}" value="${esc(it.qty || '')}" placeholder="Qty" aria-label="Quantity for ${esc(it.name || it.product)}">
+        <button type="button" class="icon-btn icon-btn--sm" data-remove="${i}" aria-label="Remove ${esc(it.name || it.product)}"><i class="ic ic-x"></i></button>
+      </div>`).join('')}` : '';
+}
+
+function setRadio(name, value) {
+    const el = [...form.elements[name] || []].find(r => r.value === value);
+    if (el) el.checked = true;
+}
+
+// surgical + nutraceutical picked separately means both in one container
+function mergeRange(next) {
+    const cur = readProfile().range;
+    if (!next || cur === next || cur === RANGES.both) return;
+    const pair = [RANGES.surgical, RANGES.nutra];
+    setRadio('range', cur && pair.includes(cur) && pair.includes(next) ? RANGES.both : (cur && cur !== RANGES.extra ? cur : next));
+}
+
+function setDone(on) {
+    form.hidden = on;
+    sheet.querySelector('[data-done]').hidden = !on;
+}
+
+async function showDone(text, desktop) {
+    const done = sheet.querySelector('[data-done]');
+    done.dataset.text = text;
+    setDone(true);
+    done.querySelector('[data-done-lead]').textContent = desktop
+        ? 'Send it from your phone or from WhatsApp on this computer. Nothing is sent until you tap send.'
+        : 'WhatsApp should have opened with your details filled in. Just tap send. We reply within one business day (IST).';
+    done.querySelector('[data-done-open-label]').textContent = desktop ? 'Open WhatsApp on this computer' : 'Open WhatsApp again';
+    const qrBox = done.querySelector('[data-done-qr]');
+    qrBox.hidden = !desktop;
+    done.querySelector('[data-done-title]').focus({ preventScroll: true });
+    if (!desktop) return;
+    try {
+        const { default: qrcode } = await import('qrcode-generator');
+        // long enquiries make a dense code: keep the six details, shorten the product list
+        let url = waLink(text);
+        if (url.length > 900) url = waLink(buildMessage([], { ...readProfile(), intent: `Products: ${list.map(i => i.name || i.product).slice(0, 6).join(', ')}` }));
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        done.querySelector('[data-qr]').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+        track('whatsapp_qr_shown');
+    } catch (err) { qrBox.hidden = true; }
+}
+
+export function initSheet({ scrollTo } = {}) {
+    sheet = document.getElementById('enquiry-sheet');
+    if (!sheet) return;
+    form = sheet.querySelector('form');
+    if (scrollTo) scrollToSheet = scrollTo;
+    const saved = store.get(PROFILE_KEY, {});
+    ['company', 'country'].forEach(k => { if (saved[k]) form.elements[k].value = saved[k]; });
+    ['buyer', 'range', 'volume', 'licence'].forEach(k => saved[k] && setRadio(k, saved[k]));
+    onListChange(items => { renderItems(items); refresh(); });
     form.addEventListener('input', e => {
         const q = e.target.closest('[data-qty]');
-        if (q) currentItems[+q.dataset.qty].qty = q.value;
+        if (q) setQty(+q.dataset.qty, q.value);
+        refresh();
     });
+    form.addEventListener('change', refresh);
     form.addEventListener('click', e => {
         const rm = e.target.closest('[data-remove]');
-        if (rm) {
-            e.preventDefault();
-            const i = +rm.dataset.remove;
-            currentItems.splice(i, 1);
-            if (fromList) removeFromList(i);
-            renderItems();
-        }
+        if (rm) removeFromList(+rm.dataset.remove);
     });
     form.addEventListener('submit', e => {
         e.preventDefault();
         const p = readProfile();
-        store.set(PROFILE_KEY, { ...store.get(PROFILE_KEY, {}), country: p.country });
-        if (fromList) { list = currentItems.map(i => ({ ...i })); emit(); }
-        const text = buildMessage(currentItems, p);
-        const meta = { items: currentItems.length, country: p.country || '' };
+        if (p.buyer === NOT_BUYER || missing(p).length) return refresh();
+        store.set(PROFILE_KEY, { company: p.company, buyer: p.buyer, country: p.country, range: p.range, volume: p.volume, licence: p.licence });
+        const text = buildMessage(list, p);
+        const meta = { items: list.length, buyer: p.buyer, range: p.range, volume: p.volume, licence: p.licence, country: p.country };
         if (isDesktop()) { track('whatsapp_enquiry', { ...meta, via: 'desktop' }); showDone(text, true); }
         else { openWhatsApp(text, meta); showDone(text, false); }
     });
-    const done = composer.querySelector('[data-done]');
+    const done = sheet.querySelector('[data-done]');
     done.addEventListener('click', e => {
         if (e.target.closest('[data-done-open]')) { track('whatsapp_open', { via: isDesktop() ? 'desktop' : 'mobile' }); launch(waLink(done.dataset.text)); }
         if (e.target.closest('[data-done-copy]')) {
@@ -197,65 +239,25 @@ function buildComposer() {
         }
         if (e.target.closest('[data-done-edit]')) setDone(false);
     });
+    refresh();
 }
 
-function setDone(on) {
-    composer.querySelector('form').hidden = on;
-    composer.querySelector('[data-done]').hidden = !on;
-    composer.querySelector('.composer__head').hidden = on;
-    composer.querySelector('.composer__sheet').scrollTop = 0;
+// Send a visitor to the sheet: add any products, pre-select the range, then focus the first empty detail.
+export function openSheet({ items = [], range = '', note = '' } = {}) {
+    if (!sheet) return;
+    items.forEach(it => addToList(it, { silent: true }));
+    mergeRange(RANGES[range] || '');
+    if (note) intent = note;
+    setDone(false);
+    refresh();
+    track('enquiry_open', { items: list.length, range });
+    scrollToSheet(() => {
+        const first = REQUIRED.map(([k]) => form.elements[k]).find(el => el && !(el.value || '').trim());
+        const target = first ? (first.length ? first[0] : first) : form.querySelector('[type="submit"]');
+        target?.focus({ preventScroll: true });
+    });
 }
 
-async function showDone(text, desktop) {
-    const done = composer.querySelector('[data-done]');
-    done.dataset.text = text;
-    setDone(true);
-    composer.querySelector('[data-done-lead]').textContent = desktop
-        ? 'Send it from your phone or from WhatsApp on this computer. Nothing is sent until you tap send.'
-        : 'WhatsApp should have opened with your enquiry filled in. Just tap send and a person on our export desk will reply.';
-    composer.querySelector('[data-done-open-label]').textContent = desktop ? 'Open WhatsApp on this computer' : 'Open WhatsApp again';
-    const qrBox = composer.querySelector('[data-done-qr]');
-    qrBox.hidden = !desktop;
-    composer.querySelector('[data-done-title]').focus({ preventScroll: true });
-    if (!desktop) return;
-    try {
-        const { default: qrcode } = await import('qrcode-generator');
-        // long enquiries make a dense code; fall back to a short message that still names the products
-        let url = waLink(text);
-        if (url.length > 800) {
-            const names = currentItems.map(i => i.name || i.product).filter(Boolean).slice(0, 6).join(', ');
-            url = waLink(`Hello CHW team, I would like an export quotation${names ? ' for: ' + names : ''}. (Full details sent from your website.)`);
-        }
-        const qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        composer.querySelector('[data-qr]').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-        track('whatsapp_qr_shown');
-    } catch (err) { qrBox.hidden = true; }
-}
-
-function readProfile() {
-    const country = (composer.querySelector('form').elements.country.value || '').trim();
-    return { country, needs: currentNeeds, intent: composer.dataset.intent || '' };
-}
-
-function renderItems() {
-    const box = composer.querySelector('[data-items]');
-    if (!currentItems.length) {
-        box.innerHTML = `<div class="composer__empty">General enquiry. Tell us what you need in the chat, or add products from the page first.</div>`;
-        return;
-    }
-    box.innerHTML = currentItems.map((it, i) => `
-      <div class="ci">
-        ${it.photo ? `<img src="${esc(it.photo)}" alt="" width="56" height="56">` : `<span class="ci__ph"><i class="ic ic-${it.type === 'surgical' ? 'cross' : 'capsule'}"></i></span>`}
-        <div class="ci__body">
-          <strong>${esc(it.type === 'label' ? `${it.product} · ${it.brand || 'Your Brand'}` : it.name)}</strong>
-          <small>${esc(it.type === 'surgical' ? ((it.skus || []).join(' / ') || 'All sizes') : it.type === 'label' ? `${it.format} · design as per your requirements` : it.type === 'herbal' ? `Vitantra · ${it.botanical || 'capsules'}` : (it.pack || ''))}</small>
-        </div>
-        <input class="ci__qty" data-qty="${i}" value="${esc(it.qty || '')}" placeholder="Qty" aria-label="Quantity for ${esc(it.name || it.product)}">
-        <button class="icon-btn icon-btn--sm" data-remove="${i}" aria-label="Remove"><i class="ic ic-x"></i></button>
-      </div>`).join('');
-}
 
 function trapTab(e, root) {
     const f = [...root.querySelectorAll('button, [href], input, select, textarea, summary')].filter(el => !el.disabled && el.offsetParent !== null);
@@ -263,34 +265,6 @@ function trapTab(e, root) {
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-}
-
-export function openComposer(items = null, { intent = '', needs = [] } = {}) {
-    if (!composer) buildComposer();
-    fromList = items === null;
-    currentItems = (items === null ? list : items).map(i => ({ ...i }));
-    composer.dataset.intent = intent;
-    currentNeeds = needs.length ? needs : ['Export price list'];
-    const f = composer.querySelector('form');
-    f.elements.country.value = store.get(PROFILE_KEY, {}).country || '';
-    renderItems();
-    setDone(false);
-    lastFocus = document.activeElement;
-    composer.hidden = false;
-    document.documentElement.classList.add('has-dialog');
-    requestAnimationFrame(() => composer.classList.add('is-open'));
-    setTimeout(() => (composer.querySelector('.ci__qty') || f.elements.country).focus({ preventScroll: true }), 350);
-    track('enquiry_open', { items: currentItems.length });
-}
-
-export function closeComposer() {
-    if (!composer || composer.hidden) return;
-    composer.classList.remove('is-open');
-    setTimeout(() => {
-        composer.hidden = true;
-        if (!document.querySelector('.pp.is-open')) document.documentElement.classList.remove('has-dialog');
-    }, 350);
-    if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 
 export { esc, trapTab };
