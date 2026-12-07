@@ -797,6 +797,7 @@ h1, h2, h3, .stat__num, .moq__item b { font-variant-numeric: lining-nums; font-f
 .done__qrtext b { color: var(--ink); font-size: 1rem; }
 .done__qrtext span { font-size: .84rem; color: var(--muted); }
 .done__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.done__actions [hidden] { display: none; }
 .done__actions .btn--wa { flex: 1 1 260px; max-width: 360px; }
 .done__fine { font-size: .8rem; color: var(--muted); }
 

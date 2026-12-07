@@ -326,10 +326,16 @@ function renderFormulas() {
     grid.innerHTML = ordered.map(formulaCard).join('');
     const cards = [...grid.children];
     let cat = 'all', expanded = false, refreshTimer;
+    let cardReveal;
     const refresh = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150); };
     const shown = () => cat !== 'all' ? cards.filter(c => c.dataset.cat === cat) : expanded ? cards : cards.slice(0, first);
 
     const apply = (animate) => {
+        // Let Flip own the entrance once the visitor changes which cards are shown.
+        if (animate && cardReveal) {
+            cardReveal.revert();
+            cardReveal = null;
+        }
         const show = new Set(shown());
         const state = animate && !reduced ? Flip.getState(cards) : null;
         const h0 = grid.offsetHeight;
@@ -426,12 +432,25 @@ function renderFormulas() {
         trigger: rail, start: 'top 85%', once: true,
         onEnter: () => gsap.from($$('.frail__sw', rail), { scale: 0, duration: 0.8, stagger: 0.035, ease: 'back.out(2.6)', clearProps: 'transform' })
     });
-    ScrollTrigger.batch(cards.filter(c => !c.hidden), {
-        start: 'top 90%', once: true,
-        onEnter: els => gsap.timeline()
-            .from(els.map(c => $('.flabel__tint', c)), { scaleX: 0, duration: 1.1, ease: 'expo.inOut', stagger: 0.08, clearProps: 'transform' }, 0)
-            .from(els.flatMap(c => $$('.flabel__rule', c)), { scaleX: 0, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform' }, 0.3)
-            .from(els.map(c => $('.flabel__fx', c)), { y: -18, rotate: -35, scale: 0.6, autoAlpha: 0, duration: 1, ease: 'back.out(2)', stagger: 0.08, clearProps: 'transform,opacity,visibility' }, 0.4)
+    cardReveal = gsap.context(context => {
+        const initialCards = shown();
+        const art = (panels, selector) => panels.flatMap(card => $$(selector, card));
+
+        // Set the artwork's start state before the first paint, even for cards below the fold.
+        gsap.set(art(initialCards, '.flabel__tint, .flabel__rule'), { scaleX: 0 });
+        gsap.set(art(initialCards, '.flabel__fx'), {
+            y: -18, rotation: -35, scale: 0.6, autoAlpha: 0, transition: 'none'
+        });
+
+        const printCards = context.add(null, panels => gsap.timeline()
+            .to(art(panels, '.flabel__tint'), { scaleX: 1, duration: 1.1, ease: 'expo.inOut', stagger: 0.08, clearProps: 'transform' }, 0)
+            .to(art(panels, '.flabel__rule'), { scaleX: 1, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform' }, 0.3)
+            .to(art(panels, '.flabel__fx'), {
+                y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 1, ease: 'back.out(2)', stagger: 0.08,
+                clearProps: 'transform,opacity,visibility,transition'
+            }, 0.4));
+
+        ScrollTrigger.batch(initialCards, { start: 'top bottom', once: true, onEnter: printCards });
     });
 }
 
