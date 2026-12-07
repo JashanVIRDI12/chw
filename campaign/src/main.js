@@ -1,13 +1,14 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { Flip } from 'gsap/Flip';
 import Lenis from 'lenis';
 import surgical from './data/surgical.json';
 import nutra from './data/nutra.json';
-import { addToList, onListChange, initSheet, openSheet, track, esc, WA_DISPLAY } from './ui/enquiry.js';
+import { addToList, removeFromList, getList, onListChange, initSheet, openSheet, track, esc, WA_DISPLAY, quickMessage, waLink } from './ui/enquiry.js';
 import { openPanel, closePanel, isPanelOpen } from './ui/panel.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -187,6 +188,10 @@ function flashAdded(btn) {
     btn.classList.add('is-done');
     btn.innerHTML = `${ic('check')} Added to list`;
     setTimeout(() => { btn.classList.remove('is-done'); btn.innerHTML = old; }, 1600);
+    bumpSheet();
+}
+
+function bumpSheet() {
     const fab = $('.nav__sheet');
     if (fab && !reduced) gsap.fromTo(fab, { scale: 1.25 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, .4)' });
 }
@@ -267,6 +272,186 @@ function renderRange() {
     });
 }
 
+/* ───────────── Formulation library (nutraceutical label panels) ───────────── */
+// No product photos for this range yet, so each formula is set like a printed supplement label:
+// a category colour band, a drawn format mark, and its key actives in a label-style table.
+// All 85 panels render once; filtering only toggles [hidden], and GSAP Flip animates the reflow.
+// grouped so each row of three carries a similar number of actives (labels in a row stay evenly filled)
+const FEATURED = ['Daily Probiotic', 'Brain & Focus', 'Heart Health', 'Coenzyme Q10', 'Quercetin + Bromelain', 'Shilajit', 'Vitamin C 500', 'Turmeric', 'Biotin'];
+const FX = { Capsules: 'capsule', Tablets: 'tablet', Powder: 'powder', Spray: 'spray', Paste: 'paste' };
+const FACTS_SHOWN = 3;
+
+function nutraItem(n) {
+    return { type: 'nutra', id: n.id, name: n.name, pack: n.pack };
+}
+
+function formulaCard(n) {
+    const extra = n.ingredients.length - FACTS_SHOWN;
+    const rows = n.ingredients.map(([k, v]) => `<div><dt title="${esc(k)}">${esc(k)}</dt><dd>${esc(v || '')}</dd></div>`).join('');
+    return `
+      <article class="flabel" data-id="${n.id}" data-cat="${n.cat}" data-flip-id="${n.id}">
+        <div class="flabel__band"><i class="flabel__tint" aria-hidden="true"></i><span class="flabel__cat">${esc(nutra.categories[n.cat])}</span><svg class="flabel__fx" viewBox="0 0 48 48" aria-hidden="true"><use href="#fx-${FX[n.format] || 'capsule'}"/></svg></div>
+        <div class="flabel__body">
+          <h3>${esc(n.name)}</h3>
+          <p class="flabel__pack">${esc(n.pack)}</p>
+          <i class="flabel__rule flabel__rule--heavy" aria-hidden="true"></i>
+          <p class="flabel__fh" aria-hidden="true"><span>Key actives</span><span>Amount</span></p>
+          <dl class="flabel__facts">${rows}</dl>
+          ${extra > 0 ? `<button class="flabel__all" type="button" data-fall data-extra="${extra}" aria-expanded="false">+ ${extra} more</button>` : ''}
+          <i class="flabel__rule flabel__rule--mid" aria-hidden="true"></i>
+          <p class="flabel__benefit">${esc(n.benefits[0])}</p>
+        </div>
+        <div class="flabel__cta">
+          <button class="flabel__add" type="button" data-fadd aria-pressed="false" aria-label="Add ${esc(n.name)} to the enquiry sheet"><span class="flabel__tick">${ic('plus')}</span><span data-label>Add to sheet</span></button>
+          <button class="flabel__enq" type="button" data-fenquire aria-label="Enquire about ${esc(n.name)}">Enquire ${ic('arrow')}</button>
+        </div>
+      </article>`;
+}
+
+function renderFormulas() {
+    const grid = $('#formula-grid');
+    const rail = $('[data-frail]');
+    if (!grid || !rail) return;
+    const hl = $('.frail__hl', rail);
+    const meta = $('[data-fmeta]');
+    const more = $('[data-fmore]');
+    const byId = new Map(NUTRA.map(n => [n.id, n]));
+    const featured = FEATURED.map(name => NUTRA.find(n => n.name === name)).filter(Boolean);
+    const ordered = [...featured, ...NUTRA.filter(n => !featured.includes(n))];
+    const first = isNarrow() ? 4 : 9;
+    const cats = [['all', 'All formulations', NUTRA.length], ...Object.entries(nutra.categories).map(([k, label]) => [k, label, NUTRA.filter(n => n.cat === k).length])];
+
+    rail.insertAdjacentHTML('beforeend', cats.map(([k, label, count]) =>
+        `<button class="frail__btn" type="button" data-cat="${k}" aria-pressed="${k === 'all'}"><i class="frail__sw" aria-hidden="true"></i><span>${esc(label)}</span><small>${count}</small></button>`).join(''));
+    grid.innerHTML = ordered.map(formulaCard).join('');
+    const cards = [...grid.children];
+    let cat = 'all', expanded = false, refreshTimer;
+    const refresh = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150); };
+    const shown = () => cat !== 'all' ? cards.filter(c => c.dataset.cat === cat) : expanded ? cards : cards.slice(0, first);
+
+    const apply = (animate) => {
+        const show = new Set(shown());
+        const state = animate && !reduced ? Flip.getState(cards) : null;
+        const h0 = grid.offsetHeight;
+        cards.forEach(c => { c.hidden = !show.has(c); });
+        meta.innerHTML = cat !== 'all' ? `<b>${show.size}</b> ${show.size === 1 ? 'formulation' : 'formulations'} in ${esc(nutra.categories[cat])}`
+            : expanded ? `All <b>${NUTRA.length}</b> formulations` : `Showing <b>${show.size}</b> of ${NUTRA.length} formulations`;
+        more.hidden = cat !== 'all';
+        more.textContent = expanded ? 'Show fewer' : `Show all ${NUTRA.length} formulations`;
+        if (!state) return refresh();
+        const h1 = grid.offsetHeight;
+        Flip.from(state, {
+            duration: 0.8, ease: 'expo.out', simple: true, prune: true, zIndex: 2,
+            onEnter: els => gsap.fromTo(els, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.75, ease: 'expo.out', stagger: { amount: Math.min(0.45, els.length * 0.05) }, clearProps: 'opacity,transform' }),
+            onLeave: els => gsap.to(els, { opacity: 0, scale: 0.96, duration: 0.25, ease: 'power1.in' }),
+            onComplete: refresh
+        });
+        if (h0 !== h1) gsap.fromTo(grid, { height: h0 }, { height: h1, duration: 0.7, ease: 'expo.out', clearProps: 'height' });
+    };
+
+    // The highlight slides behind the active filter: down the rail on desktop, along the strip on phones.
+    const moveHl = (btn, instant) => {
+        const to = { x: btn.offsetLeft, y: btn.offsetTop, width: btn.offsetWidth, height: btn.offsetHeight };
+        if (instant || reduced) gsap.set(hl, to);
+        else gsap.to(hl, { ...to, duration: 0.6, ease: 'expo.out', overwrite: true });
+        if (rail.scrollWidth > rail.clientWidth + 1) {
+            rail.scrollTo({ left: btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2, behavior: instant || reduced ? 'auto' : 'smooth' });
+        }
+    };
+    const activeBtn = () => $('[aria-pressed="true"]', rail);
+
+    rail.addEventListener('click', e => {
+        const b = e.target.closest('[data-cat]');
+        if (!b || b.dataset.cat === cat) return;
+        cat = b.dataset.cat;
+        $$('[data-cat]', rail).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        moveHl(b);
+        apply(true);
+        track('formula_filter', { category: cat });
+    });
+    more.addEventListener('click', () => {
+        expanded = !expanded;
+        if (expanded) return apply(true);
+        // collapse after scrolling back to the top of the library, so the reflow happens in view
+        scrollThen($('#formulas .flib').getBoundingClientRect().top + scrollY - navBottom() - 24, () => apply(true));
+    });
+    grid.addEventListener('click', e => {
+        const card = e.target.closest('.flabel');
+        if (!card) return;
+        const n = byId.get(card.dataset.id);
+        if (e.target.closest('[data-fenquire]')) return goToSheet({ items: [nutraItem(n)], range: 'nutra' });
+        const all = e.target.closest('[data-fall]');
+        if (all) {
+            const facts = $('.flabel__facts', card);
+            const open = !facts.classList.contains('is-open');
+            const h0 = facts.offsetHeight;
+            facts.classList.toggle('is-open', open);
+            all.setAttribute('aria-expanded', String(open));
+            all.textContent = open ? 'Show less' : `+ ${all.dataset.extra} more`;
+            if (reduced) return refresh();
+            gsap.fromTo(facts, { height: h0 }, { height: facts.offsetHeight, duration: 0.55, ease: 'expo.out', clearProps: 'height', onComplete: refresh });
+            return;
+        }
+        if (e.target.closest('[data-fadd]')) {
+            const idx = getList().findIndex(i => i.type === 'nutra' && i.id === n.id && !i.brand);
+            if (idx >= 0) removeFromList(idx);
+            else { addToList(nutraItem(n)); bumpSheet(); }
+        }
+    });
+
+    // Panels mirror the enquiry sheet: anything already in it shows as picked, here and after reloads.
+    onListChange(list => {
+        const ids = new Set(list.filter(i => i.type === 'nutra' && !i.brand).map(i => i.id));
+        cards.forEach(c => {
+            const on = ids.has(c.dataset.id);
+            if (c.classList.contains('is-picked') === on) return;
+            c.classList.toggle('is-picked', on);
+            const b = $('[data-fadd]', c);
+            b.setAttribute('aria-pressed', String(on));
+            $('[data-label]', b).textContent = on ? 'In your sheet' : 'Add to sheet';
+            $('.flabel__tick', b).innerHTML = ic(on ? 'check' : 'plus');
+        });
+    });
+
+    apply(false);
+    moveHl(activeBtn(), true);
+    let lastW = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; moveHl(activeBtn(), true); } }, { passive: true });
+    if (document.fonts) document.fonts.ready.then(() => moveHl(activeBtn(), true));
+
+    // One authored moment: as each panel scrolls in, it "prints": the colour band wipes across,
+    // the label rules draw, and the format mark drops onto the band. Text never waits on it.
+    if (reduced) return;
+    ScrollTrigger.create({
+        trigger: rail, start: 'top 85%', once: true,
+        onEnter: () => gsap.from($$('.frail__sw', rail), { scale: 0, duration: 0.8, stagger: 0.035, ease: 'back.out(2.6)', clearProps: 'transform' })
+    });
+    ScrollTrigger.batch(cards.filter(c => !c.hidden), {
+        start: 'top 90%', once: true,
+        onEnter: els => gsap.timeline()
+            .from(els.map(c => $('.flabel__tint', c)), { scaleX: 0, duration: 1.1, ease: 'expo.inOut', stagger: 0.08, clearProps: 'transform' }, 0)
+            .from(els.flatMap(c => $$('.flabel__rule', c)), { scaleX: 0, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform' }, 0.3)
+            .from(els.map(c => $('.flabel__fx', c)), { y: -18, rotate: -35, scale: 0.6, autoAlpha: 0, duration: 1, ease: 'back.out(2)', stagger: 0.08, clearProps: 'transform,opacity,visibility' }, 0.4)
+    });
+}
+
+/* ───────────── Overseas buyer quotes ───────────── */
+// Real quotes only, used with the buyer's permission. The section stays hidden while this list is empty.
+// Shape: { quote: '...', name: 'Full name or initials', role: 'Purchase Manager', org: 'Medical distributor', place: 'Dubai, UAE' }
+const VOICES = [];
+
+function renderVoices() {
+    const sec = $('#voices');
+    if (!sec || !VOICES.length) return;
+    $('[data-voices]', sec).innerHTML = VOICES.map(v => `
+      <figure class="voice rv">
+        <span class="voice__mark">${ic('quote')}</span>
+        <blockquote>${esc(v.quote)}</blockquote>
+        <figcaption><b>${esc(v.name)}</b><span>${esc([v.role, v.org].filter(Boolean).join(', '))}</span><small>${esc(v.place || '')}</small></figcaption>
+      </figure>`).join('');
+    sec.hidden = false;
+}
+
 /* ───────────── Studio controls ───────────── */
 let studioStage = null;
 // Private label: while in view, the bottle's label steps through ready formulations under "Your Brand".
@@ -306,6 +491,13 @@ function initDeskStatus() {
 
 /* ───────────── Enquiry sheet ───────────── */
 // Products picked on the page show as a count on the "Enquiry sheet" buttons (nav + phone bar).
+function initWaFab() {
+    const fab = $('.wa-fab');
+    if (!fab) return;
+    // set the text at click time so it carries the latest saved details and picked products
+    fab.addEventListener('click', () => { fab.href = waLink(quickMessage()); track('whatsapp_enquiry', { source: 'sticky' }); });
+}
+
 function initBadges() {
     const badges = $$('[data-list-count]');
     onListChange(list => badges.forEach(b => { b.textContent = list.length; b.hidden = !list.length; }));
@@ -590,7 +782,7 @@ function initCertsMotion() {
         .from('.cert__ring circle', { strokeDashoffset: 100, duration: 1.3, stagger: 0.08, ease: 'power2.inOut' }, 0.45)
         .from('.cert b > span', { yPercent: 115, duration: 1.1, stagger: 0.08 }, 0.6)
         .from('.cert__mark .ic', { scale: 0, rotate: -45, duration: 1, stagger: 0.08, ease: 'back.out(2.4)' }, 0.85)
-        .from('.cert small, .cert__n', { y: 12, opacity: 0, duration: 0.9, stagger: 0.04 }, 0.95);
+        .from('.cert small, .cert__meta, .cert__go', { y: 12, opacity: 0, duration: 0.9, stagger: 0.04 }, 0.95);
 
     gsap.to('.certs-seal', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
     const spin = gsap.to('.certs-seal__spin', { rotation: 360, duration: 48, ease: 'none', repeat: -1, paused: true });
@@ -713,9 +905,12 @@ function init() {
     $$('[data-wa-number]').forEach(el => { el.textContent = WA_DISPLAY; });
     $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
     renderRange();
+    renderFormulas();
+    renderVoices();
     initSmoothScroll();
     initDeskStatus();
     initBadges();
+    initWaFab();
     initSheet({ scrollTo: scrollToSheet });
     initActions();
     initDragHints();

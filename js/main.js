@@ -31,6 +31,21 @@ document.addEventListener('DOMContentLoaded', function () {
     ========================================================= */
     const mobileToggle = document.querySelector('.mobile-menu-toggle');
     const navMenu = document.querySelector('.nav-menu');
+    const mobileNav = window.matchMedia('(max-width: 1100px)');
+    const controlledNav = navMenu?.id && mobileToggle?.getAttribute('aria-controls') === navMenu.id;
+    const navDropdowns = document.querySelectorAll('.nav-dropdown');
+
+    function setDrawerState(expanded) {
+        if (!controlledNav) return;
+        mobileToggle.setAttribute('aria-expanded', String(expanded));
+        navMenu.inert = mobileNav.matches && !expanded;
+    }
+
+    function setDropdownState(dropdown, expanded) {
+        dropdown.classList.toggle('mob-open', expanded);
+        dropdown.querySelector('.nav-dropdown-trigger[aria-expanded]')
+            ?.setAttribute('aria-expanded', String(expanded));
+    }
 
     // Build overlay backdrop once
     let backdrop = document.querySelector('.mobile-backdrop');
@@ -57,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
         backdrop.style.top = navH + 'px';
 
         navMenu.classList.add('mobile-open');
+        setDrawerState(true);
         mobileToggle.classList.add('is-open');
         backdrop.classList.add('active');
         document.body.style.overflow = 'hidden';
@@ -69,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function closeNav() {
         navMenu.classList.remove('mobile-open');
+        setDrawerState(false);
         mobileToggle.classList.remove('is-open');
         backdrop.classList.remove('active');
         backdrop.style.top = '';
@@ -77,12 +94,55 @@ document.addEventListener('DOMContentLoaded', function () {
         const icon = mobileToggle.querySelector('i');
         if (icon) { icon.className = 'fas fa-bars'; }
         // collapse all sub-menus
-        document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('mob-open'));
+        navDropdowns.forEach(dropdown => setDropdownState(dropdown, false));
     }
 
     if (mobileToggle && navMenu) {
         mobileToggle.addEventListener('click', () => {
             navMenu.classList.contains('mobile-open') ? closeNav() : openNav();
+        });
+    }
+
+    if (controlledNav) {
+        function syncNavBreakpoint() {
+            if (navMenu.classList.contains('mobile-open')) closeNav();
+            setDrawerState(false);
+            navMenu.querySelectorAll('.nav-dropdown-trigger[aria-controls]').forEach(trigger => {
+                if (mobileNav.matches) {
+                    trigger.setAttribute('role', 'button');
+                    trigger.setAttribute('aria-expanded', 'false');
+                } else {
+                    trigger.removeAttribute('role');
+                    trigger.removeAttribute('aria-expanded');
+                }
+            });
+        }
+
+        syncNavBreakpoint();
+        mobileNav.addEventListener('change', syncNavBreakpoint);
+
+        navbar.addEventListener('keydown', event => {
+            if (!mobileNav.matches || !navMenu.classList.contains('mobile-open')) return;
+            if (event.key === ' ' && event.target.matches('.nav-dropdown-trigger[role="button"]')) {
+                event.preventDefault();
+                event.target.click();
+            }
+            if (event.key !== 'Escape') return;
+
+            event.preventDefault();
+            const expandedDropdown = navMenu.querySelector('.nav-dropdown.mob-open');
+            if (expandedDropdown) {
+                expandedDropdown.querySelector('.nav-dropdown-trigger').focus();
+                setDropdownState(expandedDropdown, false);
+            } else {
+                closeNav();
+                mobileToggle.focus();
+            }
+        });
+
+        navbar.addEventListener('focusout', event => {
+            if (event.relatedTarget && !navbar.contains(event.relatedTarget) &&
+                navMenu.classList.contains('mobile-open')) closeNav();
         });
     }
 
@@ -97,13 +157,12 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.nav-dropdown-trigger').forEach(trigger => {
         trigger.addEventListener('click', function (e) {
             // Only intercept on mobile
-            if (window.innerWidth > 1100) return;
+            if (!mobileNav.matches) return;
             e.preventDefault();
             const dropdown = this.closest('.nav-dropdown');
             const isOpen = dropdown.classList.contains('mob-open');
             // close others
-            document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('mob-open'));
-            if (!isOpen) dropdown.classList.add('mob-open');
+            navDropdowns.forEach(item => setDropdownState(item, item === dropdown && !isOpen));
         });
     });
 
@@ -170,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* =========================================================
        SMOOTH SCROLL
     ========================================================= */
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    document.querySelectorAll('a[href^="#"]:not([data-native-scroll])').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const target = document.querySelector(this.getAttribute('href'));
             if (target) {

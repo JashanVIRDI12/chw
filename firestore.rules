@@ -26,6 +26,40 @@ service cloud.firestore {
                 && lead.created_at == request.time;
         }
 
+        function isText(v, min, max) {
+            return v is string && v.size() >= min && v.size() <= max;
+        }
+
+        // Export enquiry sheet on /campaign/ (campaign/src/ui/leads.js). Limits match LIMITS there.
+        function validNewEnquiry(enquiryId) {
+            let e = request.resource.data;
+            return e.keys().hasAll(['id', 'company', 'name', 'title', 'email', 'phone', 'buyer', 'country', 'range', 'volume',
+                    'licence', 'samples', 'products', 'channel', 'page', 'utm', 'created_at'])
+                && e.keys().hasOnly(['id', 'company', 'name', 'title', 'email', 'phone', 'buyer', 'country', 'range', 'volume',
+                    'licence', 'samples', 'products', 'channel', 'page', 'utm', 'created_at'])
+                && e.id == enquiryId
+                && isText(e.company, 2, 200)
+                && isText(e.name, 2, 120)
+                && isText(e.title, 0, 120)
+                && isText(e.email, 5, 320)
+                && e.email.matches('[^\\s@]+@[^\\s@]+[.][^\\s@]+')
+                && isText(e.phone, 9, 20)
+                && e.phone.matches('[+][0-9]{1,4} [0-9]{6,14}')
+                && isText(e.buyer, 1, 80)
+                && isText(e.country, 2, 80)
+                && isText(e.range, 1, 80)
+                && isText(e.volume, 1, 80)
+                && isText(e.licence, 1, 40)
+                && e.samples is bool
+                && isText(e.products, 0, 4000)
+                && e.channel in ['whatsapp', 'email']
+                && isText(e.page, 1, 2048)
+                && e.page.matches('/.*')
+                && isText(e.utm, 0, 500)
+                && e.created_at is timestamp
+                && e.created_at == request.time;
+        }
+
         // Membership is provisioned only through the console or a trusted Admin SDK.
         match /admins/{uid} {
             allow get: if request.auth != null && request.auth.uid == uid;
@@ -36,6 +70,12 @@ service cloud.firestore {
             allow read, update, delete: if isAdmin();
             // Preserve anonymous PDF lead capture without exposing existing leads.
             allow create: if isAdmin() || validNewLead(leadId);
+        }
+
+        match /enquiries/{enquiryId} {
+            allow read, update, delete: if isAdmin();
+            // Visitors can add an enquiry but never read one back.
+            allow create: if isAdmin() || validNewEnquiry(enquiryId);
         }
 
         // Everything else (including subcollections) is denied by default.

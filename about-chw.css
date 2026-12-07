@@ -1,0 +1,204 @@
+body.page-about {
+    --about-surface: #f8faf4;
+    --about-text-on-green: #d4e9e0;
+    background: var(--about-surface);
+}
+
+.page-about .about-tinted-section {
+    background: var(--about-surface);
+}
+
+.page-about .about-hero {
+    background: var(--bg-cream);
+}
+
+.page-about .about-mosaic__item {
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
+}
+
+.page-about .about-hero__actions .btn-outline {
+    border-width: 1px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.page-about .about-hero__actions .btn-outline:hover {
+    background: var(--primary);
+}
+
+.page-about main :is(h1, h2, h3) {
+    text-wrap: balance;
+}
+
+.page-about main p {
+    text-wrap: pretty;
+}
+
+.page-about #journey {
+    scroll-margin-top: 6rem;
+}
+
+.page-about .journey-year {
+    display: block;
+    color: var(--primary);
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    margin-bottom: 0.75rem;
+}
+
+.page-about .pr-cta-strip {
+    border: 1px solid rgba(0, 98, 65, 0.14);
+    box-shadow: none;
+}
+
+.page-about .wc-reason h3,
+.page-about .ia-reason h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
+
+.page-about .ia-reason h3 {
+    color: white;
+}
+
+.page-about .mv-section {
+    padding: 1rem 0 !important;
+}
+
+.page-about .about-india-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.page-about .about-india-note i {
+    flex-shrink: 0;
+    margin-top: 0.3em;
+    color: #6ed8a5;
+}
+
+.page-about .qa-card-sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.07em;
+}
+
+.page-about .ges-moq-sub,
+.page-about .chw-mgmt-stats span {
+    color: var(--text-muted);
+}
+
+.page-about .qa-card-sub,
+.page-about .qa-subtitle,
+.page-about .mv-heading em,
+.page-about .mv-text,
+.page-about .ges-title--light em,
+.page-about .ges-desc--light,
+.page-about .ia-reason p,
+.page-about .footer-brand p,
+.page-about .footer-column a,
+.page-about .footer-bottom p,
+.page-about .about-footer-contact {
+    color: var(--about-text-on-green);
+}
+
+.page-about .footer-column h2 {
+    color: var(--cream);
+    font: 600 0.85rem/1.3 'Inter', sans-serif;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.page-about .about-footer-contact {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    margin-top: 1rem;
+    font: 0.9rem/1.8 'Inter', sans-serif;
+}
+
+.page-about .about-footer-contact i {
+    margin-inline-end: 0.35rem;
+}
+
+.page-about .footer a:hover,
+.page-about .footer a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.page-about :is(a, button):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.page-about .footer a:focus-visible {
+    outline-color: var(--cream);
+}
+
+.page-about .chw-wa-widget :is(.chw-wa-btn, .chw-wa-bubble-avatar, .chw-wa-bubble-cta) {
+    background: var(--primary);
+}
+
+.page-about .about-skip-link {
+    position: fixed;
+    z-index: 2000;
+    inset: 0.75rem auto auto 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--primary);
+    font: 600 0.95rem/1.5 'Inter', sans-serif;
+}
+
+.page-about .about-skip-link:not(:focus) {
+    clip-path: inset(50%);
+}
+
+@media (min-width: 1101px) {
+    .page-about .nav-dropdown:focus-within .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%);
+        transition: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    .page-about .navbar.nav-is-open .mobile-menu-toggle {
+        position: relative;
+        z-index: 1101;
+    }
+
+    .page-about .nav-dropdown:not(.mob-open) .nav-dropdown-menu {
+        visibility: hidden !important;
+    }
+
+    .page-about .navbar.nav-is-open ~ .chw-wa-widget {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-about .qa-card-sub {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .page-about :is(.nav-menu, .nav-dropdown-menu, .mobile-backdrop, main *) {
+        transition: none !important;
+    }
+
+    .page-about main :is(.about-mosaic__item:hover img, .journey-image-wrap:hover img, .btn-gold:hover,
+        .btn-gold:hover i, .btn-outline:hover, .btn-outline:hover i, .qa-card:hover, .chw-hospital-logo:hover,
+        .pr-item:hover, .pr-item:hover .pr-icon, .pr-cta-btn:hover, .chw-mgmt-card:hover) {
+        transform: none;
+    }
+}

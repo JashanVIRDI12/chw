@@ -125,10 +125,11 @@
     flex-shrink: 0;\
     box-shadow: 0 4px 12px rgba(37,211,102,.35);\
 }\
-.chw-wa-bubble-meta h4 {\
+.chw-wa-bubble-title {\
     margin: 0 0 4px;\
     font-size: .95rem;\
     font-weight: 700;\
+    line-height: 1.3;\
     color: #1a1a1a;\
     letter-spacing: -.01em;\
 }\
@@ -256,7 +257,7 @@
         <div class="chw-wa-bubble-header">\
             <div class="chw-wa-bubble-avatar"><i class="fab fa-whatsapp"></i></div>\
             <div class="chw-wa-bubble-meta">\
-                <h4>Chase Healthcare</h4>\
+                <p class="chw-wa-bubble-title">Chase Healthcare</p>\
                 <span class="chw-wa-bubble-status">Online now</span>\
             </div>\
         </div>\

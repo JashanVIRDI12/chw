@@ -347,25 +347,24 @@ p {
     color: var(--primary);
 }
 
-/* Separators (Pipes) */
+/* Decorative separators */
 .nav-menu>a:not(:first-child)::before,
 .nav-dropdown::before {
-    content: '|';
+    content: '';
     position: absolute;
     left: 0;
-    color: rgba(255, 255, 255, 0.4);
-    font-weight: 300;
+    top: 50%;
+    width: 1px;
+    height: 1em;
+    background: rgba(255, 255, 255, 0.4);
     pointer-events: none;
-    transform: translateX(-50%);
-    transition: color 0.4s ease;
+    transform: translate(-50%, -50%);
+    transition: background-color 0.4s ease;
 }
-
-/* Exclude active/first elements from having left pipes if not intended, or adjust.
-   We attached ::before to items. The CTA button is separated below. */
 
 .navbar.scrolled .nav-menu>a::before,
 .navbar.scrolled .nav-dropdown::before {
-    color: rgba(0, 0, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.15);
 }
 
 /* Remove underlines */
@@ -5236,6 +5235,11 @@ body.page-about .section-green .team-card-image {
 
     .nav-menu>a::after {
         display: none !important;
+    }
+
+    .nav-menu>a:not(:first-child)::before,
+    .nav-dropdown::before {
+        display: none;
     }
 
     .nav-menu>a:hover {

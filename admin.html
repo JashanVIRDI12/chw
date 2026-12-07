@@ -2,401 +2,194 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#006241">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <title>Admin — CHW Leads</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-        --green:       #006241;
-        --green-dark:  #004d33;
-        --green-light: #008a5c;
-        --green-bg:    #f0f7f4;
-        --gold:        #c8a96e;
-        --text:        #1a1a1a;
-        --muted:       #6b7280;
-        --border:      #e5e7eb;
-        --bg:          #f9fafb;
-        --white:       #ffffff;
-        --red:         #dc2626;
-    }
-
-    body {
-        font-family: 'Inter', sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-    }
-
-    /* ── LOGIN ── */
-    #login-screen {
-        min-height: 100vh;
-        display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #004d33 0%, #006241 60%, #008a5c 100%);
-        padding: 1rem;
-    }
-    .login-card {
-        background: var(--white); border-radius: 20px;
-        padding: 2.5rem 2rem; width: 100%; max-width: 400px;
-        box-shadow: 0 32px 64px rgba(0,0,0,0.2);
-    }
-    .login-logo {
-        width: 52px; height: 52px; border-radius: 12px;
-        background: linear-gradient(135deg, var(--green), var(--green-light));
-        display: flex; align-items: center; justify-content: center;
-        margin-bottom: 1.25rem;
-        font-size: 1.4rem; color: #fff;
-    }
-    .login-card h1 {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 1.75rem; color: var(--text); margin-bottom: 0.3rem;
-    }
-    .login-card p { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.75rem; }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label {
-        display: block; font-size: 0.78rem; font-weight: 600;
-        color: #555; margin-bottom: 0.35rem;
-        text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .form-group input {
-        width: 100%; padding: 0.7rem 1rem;
-        border: 1.5px solid var(--border); border-radius: 8px;
-        font-size: 0.95rem; font-family: 'Inter', sans-serif;
-        outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .form-group input:focus {
-        border-color: var(--green);
-        box-shadow: 0 0 0 3px rgba(0,98,65,0.12);
-    }
-    .btn-login {
-        width: 100%; padding: 0.85rem;
-        background: var(--green); color: #fff;
-        border: none; border-radius: 8px; cursor: pointer;
-        font-size: 1rem; font-weight: 600; font-family: 'Inter', sans-serif;
-        margin-top: 0.5rem;
-        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-        transition: background 0.2s, box-shadow 0.2s;
-    }
-    .btn-login:hover:not(:disabled) {
-        background: var(--green-dark);
-        box-shadow: 0 8px 20px rgba(0,98,65,0.3);
-    }
-    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
-    .login-error {
-        background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
-        color: var(--red); font-size: 0.82rem; padding: 0.6rem 0.9rem;
-        margin-bottom: 1rem; display: none;
-    }
-    .spinner {
-        width: 16px; height: 16px;
-        border: 2px solid rgba(255,255,255,0.4);
-        border-top-color: #fff; border-radius: 50%;
-        animation: spin 0.7s linear infinite; display: none;
-    }
-    .btn-login.loading .spinner { display: block; }
-    .btn-login.loading .btn-text { display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── DASHBOARD ── */
-    #dashboard { display: none; }
-
-    .topbar {
-        background: var(--white);
-        border-bottom: 1px solid var(--border);
-        padding: 0 2rem;
-        height: 60px;
-        display: flex; align-items: center; justify-content: space-between;
-        position: sticky; top: 0; z-index: 100;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-    .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
-    .topbar-logo {
-        width: 34px; height: 34px; border-radius: 8px;
-        background: linear-gradient(135deg, var(--green), var(--green-light));
-        display: flex; align-items: center; justify-content: center;
-        color: #fff; font-size: 1rem;
-    }
-    .topbar-title { font-weight: 700; font-size: 1rem; color: var(--text); }
-    .topbar-title span { color: var(--green); }
-    .topbar-right { display: flex; align-items: center; gap: 1rem; }
-    .admin-badge {
-        font-size: 0.75rem; font-weight: 600; color: var(--green);
-        background: var(--green-bg); padding: 0.3rem 0.75rem;
-        border-radius: 999px;
-    }
-    .btn-logout {
-        font-size: 0.82rem; font-weight: 600; color: var(--muted);
-        background: none; border: 1.5px solid var(--border);
-        border-radius: 8px; padding: 0.4rem 0.85rem;
-        cursor: pointer; font-family: 'Inter', sans-serif;
-        transition: color 0.2s, border-color 0.2s;
-    }
-    .btn-logout:hover { color: var(--red); border-color: var(--red); }
-
-    .main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
-
-    /* Stats */
-    .stats-row {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 1rem; margin-bottom: 2rem;
-    }
-    .stat-card {
-        background: var(--white); border-radius: 12px;
-        padding: 1.25rem 1.5rem;
-        border: 1px solid var(--border);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.4rem; }
-    .stat-value { font-size: 2rem; font-weight: 700; color: var(--green); line-height: 1; }
-    .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
-
-    /* Toolbar */
-    .toolbar {
-        display: flex; align-items: center; gap: 1rem;
-        margin-bottom: 1.25rem; flex-wrap: wrap;
-    }
-    .search-box {
-        flex: 1; min-width: 200px; position: relative;
-    }
-    .search-box svg {
-        position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%);
-        color: var(--muted); pointer-events: none;
-    }
-    .search-box input {
-        width: 100%; padding: 0.65rem 1rem 0.65rem 2.5rem;
-        border: 1.5px solid var(--border); border-radius: 8px;
-        font-size: 0.9rem; font-family: 'Inter', sans-serif;
-        outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-        background: var(--white);
-    }
-    .search-box input:focus {
-        border-color: var(--green);
-        box-shadow: 0 0 0 3px rgba(0,98,65,0.1);
-    }
-    .btn-export {
-        padding: 0.65rem 1.25rem;
-        background: var(--white); color: var(--text);
-        border: 1.5px solid var(--border); border-radius: 8px;
-        font-size: 0.875rem; font-weight: 600; font-family: 'Inter', sans-serif;
-        cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
-        transition: border-color 0.2s, color 0.2s;
-        white-space: nowrap;
-    }
-    .btn-export:hover { border-color: var(--green); color: var(--green); }
-    .btn-refresh {
-        padding: 0.65rem 0.9rem;
-        background: var(--green); color: #fff;
-        border: none; border-radius: 8px;
-        font-size: 0.875rem; font-family: 'Inter', sans-serif;
-        cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
-        transition: background 0.2s;
-    }
-    .btn-refresh:hover { background: var(--green-dark); }
-
-    /* Table */
-    .table-wrap {
-        background: var(--white); border-radius: 12px;
-        border: 1px solid var(--border);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        overflow: hidden;
-    }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    thead { background: #f8faf9; }
-    th {
-        padding: 0.85rem 1rem; text-align: left;
-        font-size: 0.75rem; font-weight: 700;
-        color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
-        border-bottom: 1px solid var(--border); white-space: nowrap;
-        cursor: pointer; user-select: none;
-    }
-    th:hover { color: var(--green); }
-    th .sort-icon { margin-left: 0.25rem; opacity: 0.4; }
-    th.sorted .sort-icon { opacity: 1; color: var(--green); }
-    td {
-        padding: 0.85rem 1rem; font-size: 0.875rem;
-        border-bottom: 1px solid var(--border); color: var(--text);
-        vertical-align: middle;
-    }
-    tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #fafdf9; }
-    .td-name { font-weight: 600; }
-    .td-phone a { color: var(--text); text-decoration: none; }
-    .td-phone a:hover { color: var(--green); }
-    .td-email a { color: var(--green); text-decoration: none; }
-    .td-email a:hover { text-decoration: underline; }
-    .td-page {
-        font-size: 0.78rem; color: var(--muted);
-        background: #f3f4f6; border-radius: 4px;
-        padding: 0.2rem 0.5rem; display: inline-block;
-    }
-    .td-date { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
-    .btn-delete {
-        background: none; border: 1.5px solid #fca5a5; border-radius: 6px;
-        color: #ef4444; cursor: pointer; padding: 0.3rem 0.55rem;
-        font-size: 0.78rem; font-family: 'Inter', sans-serif;
-        display: inline-flex; align-items: center; gap: 0.3rem;
-        transition: background 0.15s, color 0.15s, border-color 0.15s;
-        white-space: nowrap;
-    }
-    .btn-delete:hover { background: #fef2f2; border-color: #ef4444; }
-    .btn-delete:disabled { opacity: 0.4; cursor: not-allowed; }
-    .td-action { width: 1%; white-space: nowrap; }
-
-    /* Empty / loading states */
-    .table-state {
-        padding: 4rem 2rem; text-align: center; color: var(--muted);
-    }
-    .table-state svg { margin-bottom: 1rem; opacity: 0.3; }
-    .table-state p { font-size: 0.9rem; }
-
-    /* Pagination */
-    .pagination {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 0.85rem 1rem; border-top: 1px solid var(--border);
-        font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; gap: 0.5rem;
-    }
-    .page-btns { display: flex; gap: 0.4rem; }
-    .page-btn {
-        padding: 0.35rem 0.75rem; border-radius: 6px;
-        border: 1.5px solid var(--border); background: var(--white);
-        font-size: 0.82rem; cursor: pointer; font-family: 'Inter', sans-serif;
-        transition: all 0.15s;
-    }
-    .page-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
-    .page-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    @media (max-width: 600px) {
-        .main { padding: 1rem; }
-        .topbar { padding: 0 1rem; }
-        .topbar-title { font-size: 0.9rem; }
-        .admin-badge { display: none; }
-    }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>CHW Admin</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#061c15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=20261207">
 </head>
-<body>
+<body data-screen="boot">
 
-<!-- ── LOGIN ── -->
-<div id="login-screen">
-    <div class="login-card">
-        <div class="login-logo">&#128274;</div>
-        <h1>Admin Panel</h1>
-        <p>Chase Healthcare &amp; Wellness — Leads Dashboard</p>
-        <div class="login-error" id="login-error"></div>
-        <form id="login-form">
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="admin-email" placeholder="admin@example.com" required autocomplete="email">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/></symbol>
+</svg>
+
+<div class="boot" aria-hidden="true"><img src="campaign/assets/img/mark-cream.webp" alt="" width="56" height="47"></div>
+
+<!-- ── Sign-in ── -->
+<main class="login" id="login">
+    <svg class="login__globe" viewBox="0 0 800 800" aria-hidden="true">
+        <g transform="rotate(-16 400 400)">
+            <circle cx="400" cy="400" r="380"/>
+            <ellipse cx="400" cy="400" rx="285" ry="380"/>
+            <ellipse cx="400" cy="400" rx="190" ry="380"/>
+            <ellipse cx="400" cy="400" rx="95" ry="380"/>
+            <path d="M400 20v760M20 400h760M71 210h658M71 590h658M210 71h380M210 729h380"/>
+        </g>
+        <g class="routes">
+            <path d="M430 300Q365 250 300 262"/>
+            <path d="M430 300Q320 330 250 420"/>
+            <path d="M430 300Q455 245 470 212"/>
+            <path d="M430 300Q452 350 446 392"/>
+            <path d="M430 300Q505 280 560 330"/>
+        </g>
+        <g class="hubs">
+            <circle cx="430" cy="300" r="5"/><circle cx="300" cy="262" r="3"/><circle cx="250" cy="420" r="3"/>
+            <circle cx="470" cy="212" r="3"/><circle cx="446" cy="392" r="3"/><circle cx="560" cy="330" r="3"/>
+        </g>
+    </svg>
+    <div class="login__box">
+        <div class="login__brand">
+            <img src="campaign/assets/img/mark-cream.webp" alt="" width="44" height="37">
+            <p><b>CHW</b><span>Chase Healthcare &amp; Wellness Pvt. Ltd.</span></p>
+        </div>
+        <form class="login__card" id="login-form" novalidate>
+            <div>
+                <h1>Admin sign-in</h1>
+                <p class="login__sub">Export enquiries and website leads, in one place.</p>
             </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="admin-password" placeholder="••••••••" required autocomplete="current-password">
+            <p class="login__msg" id="login-msg" role="alert" hidden></p>
+            <div class="field">
+                <label for="admin-email">Email</label>
+                <input class="input" type="email" id="admin-email" autocomplete="username" inputmode="email" spellcheck="false" required>
             </div>
-            <button type="submit" class="btn-login" id="login-btn">
-                <span class="spinner"></span>
-                <span class="btn-text">Sign In</span>
-            </button>
+            <div class="field">
+                <label for="admin-password">Password</label>
+                <span class="pw">
+                    <input class="input" type="password" id="admin-password" autocomplete="current-password" required>
+                    <button type="button" class="pw__toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+                </span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block" id="login-btn" disabled><span class="spinner" aria-hidden="true"></span><span class="btn__text">Sign in</span></button>
+            <button type="button" class="link login__forgot" id="forgot">Forgot password?</button>
         </form>
+        <p class="login__foot">Only CHW admins can sign in. Buyer details stay private.</p>
     </div>
+</main>
+
+<!-- ── Admin ── -->
+<div class="app" id="app">
+    <aside class="rail" aria-label="Admin menu">
+        <a class="brand" href="#overview"><img src="campaign/assets/img/mark-cream.webp" alt="" width="34" height="28"><span><b>CHW</b><small>Admin</small></span></a>
+        <nav class="rail__nav" aria-label="Sections">
+            <a href="#overview" data-tab="overview"><svg class="i" aria-hidden="true"><use href="#i-grid"></use></svg><span>Overview</span></a>
+            <a href="#enquiries" data-tab="enquiries"><svg class="i" aria-hidden="true"><use href="#i-globe"></use></svg><span>Landing page</span><em class="badge" data-count="enquiries" hidden></em></a>
+            <a href="#leads" data-tab="leads"><svg class="i" aria-hidden="true"><use href="#i-file"></use></svg><span>Website leads</span><em class="badge" data-count="leads" hidden></em></a>
+        </nav>
+        <div class="rail__links">
+            <a href="campaign/" target="_blank" rel="noopener">Export page<svg class="i" aria-hidden="true"><use href="#i-ext"></use></svg></a>
+            <a href="./" target="_blank" rel="noopener">chw.co.in<svg class="i" aria-hidden="true"><use href="#i-ext"></use></svg></a>
+        </div>
+        <div class="rail__foot">
+            <p class="live" data-live="wait"><i></i><span>Connecting</span></p>
+            <p class="rail__me" data-me></p>
+            <button type="button" class="rail__out" data-logout><svg class="i" aria-hidden="true"><use href="#i-out"></use></svg>Sign out</button>
+        </div>
+    </aside>
+
+    <header class="topbar">
+        <a class="brand" href="#overview"><img src="campaign/assets/img/mark-cream.webp" alt="" width="28" height="23"><span><b>CHW</b><small>Admin</small></span></a>
+        <p class="live" data-live="wait"><i></i><span>Connecting</span></p>
+        <button type="button" class="ibtn ibtn--dark" data-logout aria-label="Sign out" title="Sign out"><svg class="i" aria-hidden="true"><use href="#i-out"></use></svg></button>
+    </header>
+
+    <div class="main" id="main">
+        <section class="view" data-view="overview" id="view-overview" aria-labelledby="ov-greet">
+            <header class="head">
+                <div class="head__text"><h1 id="ov-greet">Overview</h1><p id="ov-line"></p></div>
+            </header>
+            <div class="ov">
+                <section class="card ov__inbox" aria-labelledby="inbox-h">
+                    <header class="card__head"><h2 id="inbox-h">Needs a reply</h2><p>Buyers are promised a reply within one business day.</p></header>
+                    <div id="ov-inbox"></div>
+                </section>
+                <section class="card ov__pulse" aria-labelledby="pulse-h">
+                    <header class="card__head"><h2 id="pulse-h">This week</h2></header>
+                    <div class="week" id="ov-week"><div class="skeleton" aria-hidden="true"><i></i><i></i></div></div>
+                    <div id="ov-pipes"></div>
+                    <dl class="facts" id="ov-facts"></dl>
+                </section>
+                <section class="card ov__trend" aria-labelledby="trend-h">
+                    <header class="card__head card__head--row">
+                        <h2 id="trend-h">Last 30 days</h2><p id="ov-chart-total"></p>
+                        <ul class="legend"><li><i class="b-enq"></i>Landing page</li><li><i class="b-lead"></i>Website leads</li></ul>
+                    </header>
+                    <div class="chart" id="ov-chart"></div>
+                </section>
+                <section class="card ov__break" aria-label="Breakdowns">
+                    <div><h2>Import countries</h2><div id="ov-rank-country"></div></div>
+                    <div><h2>Ranges asked for</h2><div id="ov-rank-range"></div></div>
+                    <div><h2>Buyer types</h2><div id="ov-rank-buyer"></div></div>
+                    <div><h2>Most downloaded PDFs</h2><div id="ov-rank-page"></div></div>
+                </section>
+            </div>
+        </section>
+        <section class="view" data-view="enquiries" id="view-enquiries" hidden></section>
+        <section class="view" data-view="leads" id="view-leads" hidden></section>
+    </div>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="panel" id="panel" aria-labelledby="panel-title" hidden>
+        <div class="panel__bar">
+            <button type="button" class="ibtn" data-close aria-label="Close" title="Close (Esc)"><svg class="i" aria-hidden="true"><use href="#i-x"></use></svg></button>
+            <p class="panel__kind" id="panel-kind"></p>
+            <span class="panel__pos" id="panel-pos"></span>
+            <button type="button" class="ibtn" data-step="-1" aria-label="Previous" title="Previous (K)"><svg class="i" aria-hidden="true"><use href="#i-up"></use></svg></button>
+            <button type="button" class="ibtn" data-step="1" aria-label="Next" title="Next (J)"><svg class="i" aria-hidden="true"><use href="#i-down"></use></svg></button>
+        </div>
+        <div class="panel__body" id="panel-body"></div>
+    </aside>
+
+    <div class="bulk" id="bulk" role="region" aria-label="Selected" hidden>
+        <span class="bulk__n" id="bulk-n"></span>
+        <label class="pick pick--dark"><span class="sr">Set the status of the selected records</span>
+            <select id="bulk-status"><option value="">Set status</option><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
+        <button type="button" class="btn btn--glass btn--sm" id="bulk-export"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg>Export</button>
+        <button type="button" class="btn btn--danger btn--sm" id="bulk-delete"><svg class="i" aria-hidden="true"><use href="#i-trash"></use></svg><span>Delete</span></button>
+        <button type="button" class="ibtn ibtn--dark" id="bulk-clear" aria-label="Clear selection" title="Clear selection"><svg class="i" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+
+    <nav class="tabbar" id="tabbar" aria-label="Sections">
+        <a href="#overview" data-tab="overview"><svg class="i" aria-hidden="true"><use href="#i-grid"></use></svg><span>Overview</span></a>
+        <a href="#enquiries" data-tab="enquiries"><svg class="i" aria-hidden="true"><use href="#i-globe"></use></svg><span>Landing page</span><em class="badge" data-count="enquiries" hidden></em></a>
+        <a href="#leads" data-tab="leads"><svg class="i" aria-hidden="true"><use href="#i-file"></use></svg><span>Website leads</span><em class="badge" data-count="leads" hidden></em></a>
+    </nav>
 </div>
 
-<!-- ── DASHBOARD ── -->
-<div id="dashboard">
-    <div class="topbar">
-        <div class="topbar-left">
-            <div class="topbar-logo">&#128200;</div>
-            <div class="topbar-title">CHW <span>Leads</span></div>
-        </div>
-        <div class="topbar-right">
-            <span class="admin-badge" id="admin-email-badge"></span>
-            <button class="btn-logout" id="logout-btn">Sign Out</button>
-        </div>
-    </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <div class="main">
-        <!-- Stats -->
-        <div class="stats-row">
-            <div class="stat-card">
-                <div class="stat-label">Total Leads</div>
-                <div class="stat-value" id="stat-total">—</div>
-                <div class="stat-sub">all time</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Today</div>
-                <div class="stat-value" id="stat-today">—</div>
-                <div class="stat-sub" id="stat-today-date">—</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">This Week</div>
-                <div class="stat-value" id="stat-week">—</div>
-                <div class="stat-sub">last 7 days</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Latest Lead</div>
-                <div class="stat-value" style="font-size:1rem;padding-top:0.25rem" id="stat-latest">—</div>
-                <div class="stat-sub" id="stat-latest-time">—</div>
-            </div>
-        </div>
-
-        <!-- Toolbar -->
-        <div class="toolbar">
-            <div class="search-box">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input type="text" id="search-input" placeholder="Search by name, email or phone…">
-            </div>
-            <button class="btn-export" id="export-btn">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Export CSV
-            </button>
-            <button class="btn-refresh" id="refresh-btn">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                Refresh
-            </button>
-        </div>
-
-        <!-- Table -->
-        <div class="table-wrap">
-            <div class="table-scroll">
-                <table id="leads-table">
-                    <thead>
-                        <tr>
-                            <th data-col="name">#&nbsp; Name <span class="sort-icon">↕</span></th>
-                            <th data-col="phone">Phone <span class="sort-icon">↕</span></th>
-                            <th data-col="email">Email <span class="sort-icon">↕</span></th>
-                            <th data-col="page">Page <span class="sort-icon">↕</span></th>
-                            <th data-col="created_at" class="sorted">Date &amp; Time <span class="sort-icon">↓</span></th>
-                            <th style="cursor:default"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="leads-body">
-                        <tr><td colspan="5">
-                            <div class="table-state">
-                                <p>Loading leads…</p>
-                            </div>
-                        </td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="pagination" id="pagination" style="display:none">
-                <span id="page-info"></span>
-                <div class="page-btns" id="page-btns"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script type="module" src="js/admin.js"></script>
+<script type="module" src="js/admin.js?v=20261207"></script>
 </body>
 </html>

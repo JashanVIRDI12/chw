@@ -569,6 +569,8 @@
             margin-top: 3rem;
         }
         .cert-chip {
+            color: inherit;
+            text-decoration: none;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -589,10 +591,25 @@
             object-fit: contain;
             opacity: 0.7;
         }
+        .cert-chip > i {
+            display: grid; place-items: center;
+            width: 44px; height: 44px;
+            font-size: 1.7rem;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+        .cert-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+        .certs-note {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
         .cert-chip span {
             font-family: 'Inter', sans-serif;
-            font-size: 0.63rem;
-            color: var(--text-light);
+            font-size: 0.7rem;
+            color: var(--text-muted);
             text-align: center;
             line-height: 1.4;
         }
@@ -708,6 +725,7 @@
         </a>
         <div class="nav-menu">
             <a href="index.html">Home</a>
+            <a href="about-chw.html">About</a>
             <div class="nav-dropdown">
                 <a href="catalog.html" class="nav-dropdown-trigger is-active">Products <i class="fas fa-chevron-down"></i></a>
                 <div class="nav-dropdown-menu">
@@ -915,31 +933,32 @@
             <h2 class="section-h2">Quality You Can <em>Trust</em></h2>
         </div>
         <div class="certs-grid">
-            <div class="cert-chip reveal d1">
-                <img src="images/cert_who_gmp.png" alt="WHO-GMP">
+            <a class="cert-chip reveal d1" href="certificates/chw-who-gmp.pdf" target="_blank" rel="noopener">
+                <img src="images/cert_who_gmp.png" alt="" aria-hidden="true">
                 <span>WHO-GMP<br>Certified</span>
-            </div>
-            <div class="cert-chip reveal d2">
-                <img src="images/cert_iso_9001.png" alt="ISO 9001">
-                <span>ISO 9001<br>Compliant</span>
-            </div>
-            <div class="cert-chip reveal d3">
-                <img src="images/cert_fssai.png" alt="FSSAI">
-                <span>FSSAI<br>Certified</span>
-            </div>
-            <div class="cert-chip reveal d4">
-                <img src="images/cert_haccp.png" alt="HACCP">
-                <span>HACCP<br>Certified</span>
-            </div>
-            <div class="cert-chip reveal d5">
-                <img src="images/cert_nabl.png" alt="NABL">
-                <span>NABL<br>Approved Lab</span>
-            </div>
-            <div class="cert-chip reveal d6">
-                <img src="images/cert_organic.png" alt="Organic">
-                <span>Organic<br>Certified</span>
-            </div>
+            </a>
+            <a class="cert-chip reveal d2" href="certificates/chw-iso-13485.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-briefcase-medical" aria-hidden="true"></i>
+                <span>ISO 13485<br>Certified</span>
+            </a>
+            <a class="cert-chip reveal d3" href="certificates/chw-iso-9001.pdf" target="_blank" rel="noopener">
+                <img src="images/cert_iso_9001.png" alt="" aria-hidden="true">
+                <span>ISO 9001<br>Certified</span>
+            </a>
+            <a class="cert-chip reveal d4" href="certificates/chw-iso-22000.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                <span>ISO 22000<br>Certified</span>
+            </a>
+            <a class="cert-chip reveal d5" href="certificates/chw-fssai-central-licence.pdf" target="_blank" rel="noopener">
+                <img src="images/cert_fssai.png" alt="" aria-hidden="true">
+                <span>FSSAI<br>Central licence</span>
+            </a>
+            <a class="cert-chip reveal d6" href="certificates/chw-pharmexcil-rcmc.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-ship" aria-hidden="true"></i>
+                <span>Pharmexcil<br>Registered exporter</span>
+            </a>
         </div>
+        <p class="certs-note">Tap a badge to open the certificate (PDF).</p>
     </div>
 </section>
 

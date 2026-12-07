@@ -1,5 +1,7 @@
-// WhatsApp enquiries: products picked on the page plus one qualifying sheet (company, buyer type, country,
-// range, order volume, import licence) become a single pre-filled WhatsApp message.
+// Enquiries: products picked on the page plus one qualifying sheet (company, contact, buyer type, country,
+// range, order volume, import licence, samples) become one pre-filled WhatsApp message or email.
+import { saveEnquiry, emailDesk, mailtoLink, DESK_EMAIL } from './leads.js';
+import { COUNTRIES, COMMON, country, flag, guessCountry, countryFromName, splitInternational, fullNumber } from '../data/dial.js';
 
 export const WA_NUMBER = '919560369222';
 export const WA_DISPLAY = '+91 95603 69222';
@@ -67,10 +69,13 @@ function describe(it) {
     return lines;
 }
 
-export function buildMessage(items, p) {
+export function buildMessage(items, p, { blank = '-' } = {}) {
     const out = [SHEET_TAG, ''];
-    [['Company', p.company], ['Buyer type', p.buyer], ['Country', p.country], ['Range', p.range], ['Order volume', p.volume], ['Import licence', p.licence]]
-        .forEach(([k, v]) => out.push(`${k}: ${v || '-'}`));
+    const who = p.name ? `${p.name}${p.title ? `, ${p.title}` : ''}` : '';
+    const samples = p.samples === true ? 'Yes, please send samples first' : p.samples === false ? 'No' : '';
+    [['Company', p.company], ['Name', who], ['Email', p.email], ['Phone', p.phone], ['Buyer type', p.buyer], ['Country', p.country], ['Range', p.range],
+        ['Order volume', p.volume], ['Import licence', p.licence], ['Samples needed', samples]]
+        .forEach(([k, v]) => out.push(`${k}: ${v || blank}`));
     out.push('');
     if (items.length) {
         out.push(`*PRODUCTS (${items.length})*`);
@@ -82,6 +87,13 @@ export function buildMessage(items, p) {
     out.push('');
     out.push(`Sent from ${location.host || 'chw.co.in'}${location.pathname}${utm ? ' · ' + utm : ''}`);
     return out.join('\n');
+}
+
+// Sticky WhatsApp button: the same details, filled from anything this visitor saved on the sheet
+// and left blank for them to complete. The export desk skips messages that come in with these blank.
+export function quickMessage() {
+    const saved = store.get(PROFILE_KEY, {});
+    return buildMessage(list, { ...saved, phone: fullNumber(saved.dial, saved.phone) }, { blank: '' });
 }
 
 export function waLink(text) {
@@ -106,10 +118,13 @@ function launch(href) {
 }
 
 /* ───────────── Export enquiry sheet (inline, #enquire) ───────────── */
-// Every enquiry goes through this sheet. WhatsApp only opens once all six qualifying details are in, and
-// every message starts with the same tag so the export desk can skip anything that arrives without it.
+// Every enquiry goes through this sheet. It only sends once every required detail is in, it is stored before
+// WhatsApp or email opens (leads.js), and every message starts with the same tag so the export desk can skip
+// anything that arrives without it.
 export const SHEET_TAG = '*CHW EXPORT ENQUIRY SHEET*';
-const REQUIRED = [['company', 'company name'], ['buyer', 'buyer type'], ['country', 'country'], ['range', 'range'], ['volume', 'order volume'], ['licence', 'import licence']];
+const REQUIRED = [['company', 'company name'], ['name', 'your name'], ['email', 'email'], ['phone', 'phone number'], ['country', 'country'],
+    ['buyer', 'buyer type'], ['range', 'range'], ['volume', 'order volume'], ['licence', 'import licence']];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+[.][^\s@]+$/; // same pattern as firestore.rules
 const NOT_BUYER = 'Not a buyer (student, job, vendor)';
 export const RANGES = { surgical: 'Surgical disposables', nutra: 'Private-label nutraceuticals', both: 'Both in one container', extra: 'Hydration sachets / nebulizers' };
 
@@ -120,17 +135,52 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 function readProfile() {
     const fd = new FormData(form);
     const v = k => String(fd.get(k) || '').trim();
-    return { company: v('company'), buyer: v('buyer'), country: v('country'), range: v('range'), volume: v('volume'), licence: v('licence'), intent };
+    return {
+        company: v('company'), name: v('name'), title: v('title'), email: v('email'),
+        dial: v('dial'), phoneRaw: v('phone'), phone: fullNumber(v('dial'), v('phone')),
+        buyer: v('buyer'), country: v('country'), range: v('range'), volume: v('volume'), licence: v('licence'),
+        samples: fd.get('samples') === 'yes', intent
+    };
 }
 
-function missing(p) { return REQUIRED.filter(([k]) => !p[k]).map(([, label]) => label); }
+function missing(p) {
+    return REQUIRED.filter(([k]) => !p[k] || (k === 'email' && !EMAIL_RE.test(p.email)))
+        .map(([k, label]) => (k === 'email' && p.email ? 'a valid email' : k === 'phone' && p.phoneRaw ? (p.dial ? 'a valid phone number' : 'phone country code') : label));
+}
+
+/* Phone: country code picker. Starts from the buyer's own country (time zone, then browser language), follows the
+   import country they type until they pick a code themselves, and a pasted +971... number sets its own code. */
+let dialTouched = false;
+function setDial(iso) {
+    const sel = form.elements.dial;
+    sel.value = iso && country(iso) ? iso : '';
+    const c = country(sel.value);
+    sheet.querySelector('[data-dial-show]').textContent = c ? `${flag(c.iso)} +${c.dial}` : '';
+}
+function initPhone(saved) {
+    const sel = form.elements.dial;
+    const opt = c => `<option value="${c.iso}">${esc(c.name)} (+${c.dial})</option>`;
+    sel.innerHTML = '<option value="">Select country code</option>'
+        + `<optgroup label="Common">${COMMON.map(iso => opt(country(iso))).join('')}</optgroup>`
+        + `<optgroup label="All countries">${COUNTRIES.map(opt).join('')}</optgroup>`;
+    if (saved.dial) dialTouched = true;
+    setDial(saved.dial || guessCountry());
+    sel.addEventListener('change', () => { dialTouched = true; setDial(sel.value); });
+    form.elements.phone.addEventListener('input', e => {
+        const split = splitInternational(e.target.value, sel.value);
+        if (split) { dialTouched = true; setDial(split.iso); e.target.value = split.rest; }
+    });
+    form.elements.country.addEventListener('input', e => {
+        const iso = !dialTouched && countryFromName(e.target.value);
+        if (iso) setDial(iso);
+    });
+}
 
 function refresh() {
     const p = readProfile();
     const notBuyer = p.buyer === NOT_BUYER;
     const need = missing(p);
-    const btn = form.querySelector('[type="submit"]');
-    btn.disabled = notBuyer || need.length > 0;
+    form.querySelectorAll('[type="submit"]').forEach(b => { b.disabled = notBuyer || need.length > 0; });
     sheet.querySelector('[data-not-buyer]').hidden = !notBuyer;
     const m = sheet.querySelector('[data-missing]');
     m.hidden = notBuyer || !need.length;
@@ -171,14 +221,26 @@ function setDone(on) {
     sheet.querySelector('[data-done]').hidden = !on;
 }
 
-async function showDone(text, desktop) {
+const DONE = {
+    desktop: ['Your enquiry is ready', () => 'Send it from your phone or from WhatsApp on this computer. Nothing is sent until you tap send.'],
+    phone: ['Your enquiry is ready', () => 'WhatsApp should have opened with your details filled in. Just tap send. We reply within one business day (IST).'],
+    email: ['Enquiry sent', r => `It reached the export desk at ${DESK_EMAIL}. We reply to ${r.email} within one business day (IST).`],
+    mail: ['Send it from your email', () => `We could not send it from this page. Open it in your email app, or copy it and send it to ${DESK_EMAIL}.`]
+};
+
+async function showDone(text, mode, record) {
     const done = sheet.querySelector('[data-done]');
+    const desktop = mode === 'desktop';
+    const byEmail = mode === 'email' || mode === 'mail';
     done.dataset.text = text;
     setDone(true);
-    done.querySelector('[data-done-lead]').textContent = desktop
-        ? 'Send it from your phone or from WhatsApp on this computer. Nothing is sent until you tap send.'
-        : 'WhatsApp should have opened with your details filled in. Just tap send. We reply within one business day (IST).';
+    done.querySelector('[data-done-title]').textContent = DONE[mode][0];
+    done.querySelector('[data-done-lead]').textContent = DONE[mode][1](record);
+    done.querySelector('[data-done-open]').hidden = byEmail;
     done.querySelector('[data-done-open-label]').textContent = desktop ? 'Open WhatsApp on this computer' : 'Open WhatsApp again';
+    const mail = done.querySelector('[data-done-mail]');
+    mail.hidden = mode !== 'mail';
+    mail.href = mailtoLink(record, text);
     const qrBox = done.querySelector('[data-done-qr]');
     qrBox.hidden = !desktop;
     done.querySelector('[data-done-title]').focus({ preventScroll: true });
@@ -202,7 +264,8 @@ export function initSheet({ scrollTo } = {}) {
     form = sheet.querySelector('form');
     if (scrollTo) scrollToSheet = scrollTo;
     const saved = store.get(PROFILE_KEY, {});
-    ['company', 'country'].forEach(k => { if (saved[k]) form.elements[k].value = saved[k]; });
+    ['company', 'name', 'title', 'email', 'phone', 'country'].forEach(k => { if (saved[k]) form.elements[k].value = saved[k]; });
+    initPhone(saved);
     ['buyer', 'range', 'volume', 'licence'].forEach(k => saved[k] && setRadio(k, saved[k]));
     onListChange(items => { renderItems(items); refresh(); });
     form.addEventListener('input', e => {
@@ -211,19 +274,34 @@ export function initSheet({ scrollTo } = {}) {
         refresh();
     });
     form.addEventListener('change', refresh);
+    let via = 'whatsapp'; // for browsers without SubmitEvent.submitter
     form.addEventListener('click', e => {
         const rm = e.target.closest('[data-remove]');
         if (rm) removeFromList(+rm.dataset.remove);
+        const send = e.target.closest('[name="via"]');
+        if (send) via = send.value;
     });
     form.addEventListener('submit', e => {
         e.preventDefault();
         const p = readProfile();
         if (p.buyer === NOT_BUYER || missing(p).length) return refresh();
-        store.set(PROFILE_KEY, { company: p.company, buyer: p.buyer, country: p.country, range: p.range, volume: p.volume, licence: p.licence });
+        const channel = (e.submitter && e.submitter.value) || via;
+        store.set(PROFILE_KEY, {
+            company: p.company, name: p.name, title: p.title, email: p.email, dial: p.dial, phone: p.phoneRaw, buyer: p.buyer,
+            country: p.country, range: p.range, volume: p.volume, licence: p.licence
+        });
         const text = buildMessage(list, p);
-        const meta = { items: list.length, buyer: p.buyer, range: p.range, volume: p.volume, licence: p.licence, country: p.country };
-        if (isDesktop()) { track('whatsapp_enquiry', { ...meta, via: 'desktop' }); showDone(text, true); }
-        else { openWhatsApp(text, meta); showDone(text, false); }
+        const record = {
+            ...p, channel, page: location.pathname, utm,
+            products: list.map(it => describe(it).join('\n')).join('\n')
+        };
+        const meta = { items: list.length, buyer: p.buyer, range: p.range, volume: p.volume, licence: p.licence, country: p.country, samples: p.samples };
+        // stored first, so the enquiry is kept even if the buyer never presses Send
+        saveEnquiry(record).catch(err => console.warn('Enquiry not stored:', err.message));
+        if (channel === 'email') return sendByEmail(record, text.replace(/\*/g, ''), meta);
+        emailDesk(record, text.replace(/\*/g, '')).catch(err => console.warn('Desk email not sent:', err.message));
+        if (isDesktop()) { track('whatsapp_enquiry', { ...meta, via: 'desktop' }); showDone(text, 'desktop', record); }
+        else { openWhatsApp(text, meta); showDone(text, 'phone', record); }
     });
     const done = sheet.querySelector('[data-done]');
     done.addEventListener('click', e => {
@@ -240,6 +318,24 @@ export function initSheet({ scrollTo } = {}) {
         if (e.target.closest('[data-done-edit]')) setDone(false);
     });
     refresh();
+}
+
+// "Email this enquiry": sent straight to the export desk from the page, so it works without a mail app;
+// if that fails, the done panel offers the buyer's own email app with everything filled in.
+async function sendByEmail(record, text, meta) {
+    const btn = form.querySelector('[name="via"][value="email"]');
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    track('email_enquiry', meta);
+    let sent = false;
+    try {
+        await Promise.race([emailDesk(record, text), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 10000))]);
+        sent = true;
+    } catch (err) { console.warn('Enquiry email not sent:', err.message); }
+    btn.innerHTML = label;
+    refresh();
+    showDone(text, sent ? 'email' : 'mail', record);
 }
 
 // Send a visitor to the sheet: add any products, pre-select the range, then focus the first empty detail.
