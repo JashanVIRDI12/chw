@@ -7,3 +7,22 @@ tsconfig.json
 vite.config.ts
 components.json
 *.md
+
+# Working files: kept in the repo, never published
+.impeccable
+.DS_Store
+output
+scripts
+campaign/build.mjs
+campaign/*.xlsx
+/*.xlsx
+/syringe.glb
+/style.css.backup
+/reference-contact-sheet.jpg
+/add_whatsapp_link.js
+/fix_all_footers.js
+/fix_footer.js
+/update_nav_footer.js
+/full_supplement_content.json
+/firestore.rules
+/images/*.xlsx

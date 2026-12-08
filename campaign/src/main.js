@@ -9,6 +9,18 @@ import { addToList, removeFromList, getList, onListChange, initSheet, openSheet,
 import { openPanel, closePanel, isPanelOpen } from './ui/panel.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
+// Phones show and hide the address bar while scrolling: don't recalculate every trigger for that.
+// limitCallbacks: on refresh, only fire callbacks whose state actually changed.
+ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
+
+// When the visitor last scrolled (Lenis and native touch scrolling both fire this)
+let lastScrollAt = 0;
+addEventListener('scroll', () => { lastScrollAt = performance.now(); }, { passive: true });
+// Resolve once scrolling has paused, so heavy one-off work never lands mid-glide (gives up after `max`)
+const whenCalm = async (quiet = 220, max = 20000) => {
+    const t0 = performance.now();
+    while (performance.now() - lastScrollAt < quiet && performance.now() - t0 < max) await new Promise(r => setTimeout(r, 90));
+};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -213,8 +225,11 @@ const SCROLLS_ITSELF = ['pp__body', 'composer__sheet', 'drawer']; // inner scrol
 function initSmoothScroll() {
     if (reduced) return;
     lenis = new Lenis({
-        duration: 1.15,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        // lerp (frame-rate independent damping) follows continuous trackpad input more smoothly than a
+        // fixed-duration tween that restarts on every wheel event, and feels the same at 60, 120 or 144 Hz
+        lerp: 0.09,
+        smoothWheel: true,
+        syncTouch: false, // phones keep their own native momentum scrolling (smoothest there)
         prevent: node => SCROLLS_ITSELF.some(c => node.classList.contains(c))
     });
     window.__lenis = lenis;
@@ -455,47 +470,269 @@ function renderFormulas() {
 }
 
 /* ───────────── Overseas buyer quotes ───────────── */
-// Real quotes only, used with the buyer's permission. The section stays hidden while this list is empty.
-// Shape: { quote: '...', name: 'Full name or initials', role: 'Purchase Manager', org: 'Medical distributor', place: 'Dubai, UAE' }
-const VOICES = [];
+// Verbatim from the client (December 2026). Keep every quote word for word; add no ratings, photos or logos.
+// The section stays hidden while this list is empty.
+// Shape: { name, role, place: 'City, Country', country: a key of VOICE_FLAGS, range: product line,
+//          kind: 'surgical' | 'nutra' (tag icon), excerpt: an exact phrase of the quote for the closing ribbon, quote }
+const VOICES = [
+    {
+        name: 'Ahmed Al Mansoori', role: 'Medical Supplies Importer', place: 'Dubai, UAE', country: 'ae', range: 'Surgical Products', kind: 'surgical',
+        excerpt: 'Always delivers as promised',
+        quote: 'Very happy with the product quality and professional service. The team is responsive, supportive, and always delivers as promised. We look forward to a long-term business relationship.'
+    },
+    {
+        name: 'Mohammed Al-Kuwari', role: 'Nutraceuticals Distributor', place: 'Doha, Qatar', country: 'qa', range: 'Nutraceuticals', kind: 'nutra',
+        excerpt: 'They understand our requirements',
+        quote: 'Excellent experience working with Chase Healthcare & Wellness. They understand our requirements, offer competitive prices, and provide quick responses. Highly appreciated!'
+    },
+    {
+        name: 'James Mwangi', role: 'Healthcare Products Importer', place: 'Nairobi, Kenya', country: 'ke', range: 'Surgical Disposables', kind: 'surgical',
+        excerpt: 'Good product quality, timely communication',
+        quote: 'Good product quality, timely communication, and professional coordination. We are satisfied with their service and look forward to doing more business together.'
+    },
+    {
+        name: 'Markus Schneider', role: 'Healthcare Products Buyer', place: 'Germany', country: 'de', range: 'Healthcare Products', kind: 'surgical',
+        excerpt: 'Committed to customer satisfaction',
+        quote: 'Chase Healthcare & Wellness offers a good range of healthcare products with competitive pricing. Their team is helpful, professional, and committed to customer satisfaction.'
+    },
+    {
+        name: 'Rajesh Shrestha', role: 'Medical Supplies Importer', place: 'Kathmandu, Nepal', country: 'np', range: 'Surgical Products', kind: 'surgical',
+        excerpt: 'The delivery was completed on time as promised',
+        quote: 'We are very satisfied with the surgical products supplied by Chase Healthcare & Wellness. The product quality is good, and the delivery was completed on time as promised. Their team is very supportive and responds quickly to our requirements.'
+    },
+    {
+        name: 'Suman Adhikari', role: 'Surgical Products Distributor', place: 'Pokhara, Nepal', country: 'np', range: 'Surgical Disposables', kind: 'surgical',
+        excerpt: 'Their communication and order coordination were excellent',
+        quote: 'We had a very good experience working with Chase Healthcare & Wellness. They provided quality surgical products at competitive prices and ensured timely delivery. Their communication and order coordination were excellent.'
+    },
+    {
+        name: 'Prakash Koirala', role: 'Nutraceutical Products Importer', place: 'Lalitpur, Nepal', country: 'np', range: 'Nutraceuticals', kind: 'nutra',
+        excerpt: 'Smooth order processing and timely delivery',
+        quote: 'We appreciate the quality of nutraceutical products and professional service provided by Chase Healthcare & Wellness. The team understood our requirements, shared all the necessary details on time, and ensured smooth order processing and timely delivery. We look forward to continuing our business relationship.'
+    }
+];
+
+// Small flags drawn on a 30×20 grid. Nepal's pennant is narrow, so CSS draws it a little larger.
+const VOICE_FLAGS = {
+    ae: { name: 'UAE', svg: `<rect width="30" height="20" fill="#000"/><rect width="30" height="13.34" fill="#fff"/><rect width="30" height="6.67" fill="#00732f"/><rect width="8" height="20" fill="#ff0000"/>` },
+    qa: { name: 'Qatar', svg: `<rect width="30" height="20" fill="#8a1538"/><polygon fill="#fff" points="0,0 8,0 11,1.11 8,2.22 11,3.33 8,4.44 11,5.56 8,6.67 11,7.78 8,8.89 11,10 8,11.11 11,12.22 8,13.33 11,14.44 8,15.56 11,16.67 8,17.78 11,18.89 8,20 0,20"/>` },
+    ke: { name: 'Kenya', svg: `<rect width="30" height="20" fill="#fff"/><rect width="30" height="6" fill="#000"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="14" width="30" height="6" fill="#006600"/><g stroke="#fff" stroke-width=".7" stroke-linecap="round"><line x1="11.4" y1="16.6" x2="18.6" y2="3.4"/><line x1="18.6" y1="16.6" x2="11.4" y2="3.4"/></g><ellipse cx="15" cy="10" rx="3.1" ry="6" fill="#000"/><ellipse cx="15" cy="10" rx="1.9" ry="6" fill="#bb0000"/><ellipse cx="15" cy="10" rx=".55" ry="1.3" fill="#fff"/>` },
+    de: { name: 'Germany', svg: `<rect width="30" height="20" fill="#ffce00"/><rect width="30" height="13.34" fill="#dd0000"/><rect width="30" height="6.67" fill="#000"/>` },
+    np: { name: 'Nepal', svg: `<path d="M6.2.7 21.4 10.4H11l11 8.9H6.2z" fill="#dc143c" stroke="#003893" stroke-width="1.1"/><path d="M8.2 5.6a1.8 1.8 0 0 0 3.6 0 1.9 1.2 0 0 1-3.6 0z" fill="#fff"/><circle cx="10" cy="4.5" r=".75" fill="#fff"/><circle cx="10.2" cy="14.8" r="1.4" fill="#fff"/><circle cx="10.2" cy="14.8" r="2.1" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray=".7 .4"/>` }
+};
+
+const vflag = c => `<svg class="vflag${c === 'np' ? ' vflag--np' : ''}" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><use href="#vflag-${c}" width="30" height="20"/></svg>`;
+const vinitials = name => { const w = name.split(' '); return (w[0][0] + w[w.length - 1].split('-').pop()[0]).toUpperCase(); };
+const vavatar = (v, cls = '') => `<span class="vavatar${cls}" aria-hidden="true">${vinitials(v.name)}${vflag(v.country)}</span>`;
+const pad2 = n => String(n).padStart(2, '0');
 
 function renderVoices() {
     const sec = $('#voices');
     if (!sec || !VOICES.length) return;
-    $('[data-voices]', sec).innerHTML = VOICES.map(v => `
-      <figure class="voice rv">
-        <span class="voice__mark">${ic('quote')}</span>
-        <blockquote>${esc(v.quote)}</blockquote>
-        <figcaption><b>${esc(v.name)}</b><span>${esc([v.role, v.org].filter(Boolean).join(', '))}</span><small>${esc(v.place || '')}</small></figcaption>
-      </figure>`).join('');
+    const countries = [...new Set(VOICES.map(v => v.country))].filter(c => VOICE_FLAGS[c]);
+
+    const panel = (v, i) => {
+        const words = v.quote.split(/\s+/);
+        // Short quotes set larger and long ones smaller, so every card fills the shared height evenly
+        const size = words.length < 30 ? 'short' : words.length > 38 ? 'long' : 'mid';
+        // Time on each quote grows with its length so it can be read in full
+        const dur = Math.min(19000, Math.max(8000, words.length * 300 + 2500));
+        return `
+          <figure class="voice voice--${size}" role="tabpanel" id="voice-${i}" aria-labelledby="voice-tab-${i}" data-dur="${dur}">
+            <span class="voice__tag">${ic(v.kind === 'nutra' ? 'capsule' : 'cross')} ${esc(v.range)}</span>
+            <blockquote class="voice__quote"><p><span class="visually-hidden">${esc(v.quote)}</span><span aria-hidden="true">${words.map((w, k) => `<span class="voice__w" style="--i:${k}">${esc(w)}</span>`).join(' ')}</span></p></blockquote>
+            <figcaption class="voice__by">${vavatar(v, ' vavatar--lg')}<span><b>${esc(v.name)}</b><small>${esc(v.role)} · ${esc(v.place)}</small></span></figcaption>
+          </figure>`;
+    };
+
+    $('[data-voices]', sec).innerHTML = `
+      <svg class="voices__sprite" aria-hidden="true" focusable="false">${countries.map(c => `<symbol id="vflag-${c}" viewBox="0 0 30 20">${VOICE_FLAGS[c].svg}</symbol>`).join('')}</svg>
+      <ul class="voices__markets rv" aria-label="Where these buyers are based">${countries.map(c => `<li>${vflag(c)}${VOICE_FLAGS[c].name}</li>`).join('')}</ul>
+      <div class="voices__shell rv">
+        <div class="voices__people" role="tablist" aria-label="Choose a buyer">${VOICES.map((v, i) => `
+          <button class="vperson" type="button" role="tab" id="voice-tab-${i}" aria-controls="voice-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" aria-label="${esc(v.name)}, ${esc(v.place)}">
+            ${vavatar(v)}<span class="vperson__text" aria-hidden="true"><b>${esc(v.name)}</b><small>${esc(v.place)}</small></span>
+            <span class="vperson__first" aria-hidden="true">${esc(v.name.split(' ')[0])}</span><span class="vperson__bar" aria-hidden="true"></span>
+          </button>`).join('')}
+        </div>
+        <div class="voices__stage">
+          <span class="voices__ring" aria-hidden="true"></span>
+          <div class="voices__inner">
+            <span class="voices__glyph" aria-hidden="true">&ldquo;</span>
+            <div class="voices__progress" aria-hidden="true">${VOICES.map(() => '<span><i></i></span>').join('')}</div>
+            <div class="voices__panels">${VOICES.map(panel).join('')}</div>
+            <div class="voices__controls">
+              <div class="voices__meta" aria-hidden="true">
+                <span class="voices__count"><b>01</b> / ${pad2(VOICES.length)}</span>
+                <span class="voices__status"><i></i><span data-voice-status>Auto-playing</span></span>
+              </div>
+              <div class="voices__btns">
+                <button class="voices__btn" type="button" data-voice="prev" aria-label="Previous testimonial">${ic('left')}</button>
+                <button class="voices__btn voices__btn--toggle" type="button" data-voice="toggle" aria-label="Pause testimonials">${ic('pause')}<span class="voices__btn-label">Pause</span></button>
+                <button class="voices__btn" type="button" data-voice="next" aria-label="Next testimonial">${ic('right')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    // Closing ribbon: only excerpts that really appear in their quote
+    const ribbon = $('[data-voices-ribbon]', sec);
+    const items = VOICES.filter(v => v.excerpt && v.quote.toLowerCase().includes(v.excerpt.toLowerCase()))
+        .map(v => `<span class="voices__ribbon-item"><q>${esc(v.excerpt)}</q><small>${esc(v.place.split(',')[0])}</small></span>`).join('');
+    if (ribbon && items) ribbon.innerHTML = `<div class="voices__ribbon-track"><div class="voices__ribbon-set">${items}</div><div class="voices__ribbon-set voices__ribbon-set--dup">${items}</div></div>`;
+    else ribbon?.remove();
+
     sec.hidden = false;
+    initVoices(sec);
+}
+
+// One quote at a time, moving on slowly. Buyers can be picked from the list (arrow keys, Home/End),
+// with the arrows (phones), or by swiping the card. It plays by default and pauses with the pause button,
+// while the keyboard is inside, off screen and in a hidden tab; it never starts under reduced motion.
+function initVoices(sec) {
+    const tabs = $$('.vperson', sec);
+    const panels = $$('.voice', sec);
+    if (!tabs.length || tabs.length !== panels.length) return;
+    const shell = $('.voices__shell', sec);
+    const stage = $('.voices__stage', sec);
+    const panelWrap = $('.voices__panels', sec);
+    const rail = $('.voices__people', sec);
+    const countEl = $('.voices__count b', sec);
+    const toggleBtn = $('[data-voice="toggle"]', sec);
+    const segs = $$('.voices__progress span', sec);
+    const statusEl = $('[data-voice-status]', sec);
+    const desktop = matchMedia('(min-width: 961px)'); // quotes move on a little faster on a desktop screen
+
+    let current = 0, started = false, elapsed = 0, last = 0, raf = 0;
+    // Plays by default; only the pause button stops it (and keyboard focus inside, so it never moves under a keyboard user)
+    let userPaused = reduced, focusPaused = false, inView = false;
+
+    // Progress drives the buyer's tab and the story bar on the card, so a visitor can see the quotes move on
+    const setProgress = p => {
+        const v = p.toFixed(4);
+        tabs[current].style.setProperty('--vp', v);
+        segs[current]?.style.setProperty('--vp', v);
+    };
+    const centerTab = tab => {
+        if (rail.scrollWidth <= rail.clientWidth + 1) return;
+        rail.scrollTo({ left: Math.max(0, tab.offsetLeft - (rail.clientWidth - tab.offsetWidth) / 2), behavior: reduced ? 'auto' : 'smooth' });
+    };
+
+    function show(index, moveFocus) {
+        index = (index + panels.length) % panels.length;
+        tabs[current].style.setProperty('--vp', 0);
+        segs[current]?.style.setProperty('--vp', 0);
+        current = index;
+        started = true;
+        elapsed = 0;
+        panels.forEach((p, k) => p.classList.toggle('is-active', k === index));
+        segs.forEach((s, k) => s.classList.toggle('is-done', k < index));
+        tabs.forEach((t, k) => {
+            t.setAttribute('aria-selected', String(k === index));
+            t.tabIndex = k === index ? 0 : -1;
+        });
+        if (countEl) countEl.textContent = pad2(index + 1);
+        if (moveFocus) tabs[index].focus({ preventScroll: true });
+        centerTab(tabs[index]);
+        setProgress(0);
+    }
+
+    const running = () => started && inView && !userPaused && !focusPaused && !document.hidden;
+
+    function tick(now) {
+        raf = 0;
+        if (!running()) return;
+        if (last) elapsed += Math.min(now - last, 1000); // real time on slow machines too, but a frozen screen (over 1s) is not reading time
+        last = now;
+        const p = Math.min(1, elapsed / (+panels[current].dataset.dur * (desktop.matches ? 0.7 : 1)));
+        setProgress(p);
+        if (p >= 1) show(current + 1);
+        raf = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+        const go = running();
+        sec.classList.toggle('is-paused', !go);
+        if (statusEl) statusEl.textContent = go ? 'Auto-playing' : userPaused ? 'Paused' : focusPaused ? 'Paused while you read' : 'Auto-playing';
+        if (go && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+        else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    function setUserPaused(value) {
+        userPaused = value;
+        toggleBtn.setAttribute('aria-label', value ? 'Play testimonials' : 'Pause testimonials');
+        toggleBtn.innerHTML = `${ic(value ? 'play' : 'pause')}<span class="voices__btn-label">${value ? 'Play' : 'Pause'}</span>`;
+        sync();
+    }
+    setUserPaused(userPaused);
+
+    tabs.forEach((tab, k) => tab.addEventListener('click', () => { if (k !== current) show(k); }));
+    rail.addEventListener('keydown', e => {
+        const next = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: panels.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        show(next, true);
+    });
+
+    sec.addEventListener('click', e => {
+        const btn = e.target.closest('[data-voice]');
+        if (!btn) return;
+        const action = btn.dataset.voice;
+        if (action === 'next') show(current + 1);
+        else if (action === 'prev') show(current - 1);
+        else if (action === 'toggle') {
+            // Pressing play is a clear request to move on, even with the pointer or focus inside
+            if (userPaused) focusPaused = false;
+            setUserPaused(!userPaused);
+        }
+    });
+
+    // Swipe the card on touch screens
+    let sx = null, sy = 0;
+    panelWrap.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
+    panelWrap.addEventListener('pointerup', e => {
+        if (sx === null) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) show(current + (dx < 0 ? 1 : -1));
+    });
+    panelWrap.addEventListener('pointercancel', () => { sx = null; });
+
+    // Pause while the keyboard is inside
+    shell.addEventListener('focusin', e => {
+        let keyboard = true;
+        try { keyboard = e.target.matches(':focus-visible'); } catch { /* older browsers */ }
+        focusPaused = keyboard;
+        sync();
+    });
+    shell.addEventListener('focusout', e => {
+        if (e.relatedTarget && shell.contains(e.relatedTarget)) return;
+        focusPaused = false;
+        sync();
+    });
+
+    // Soft light that follows the cursor on the card
+    stage.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = stage.getBoundingClientRect();
+        stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        stage.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    document.addEventListener('visibilitychange', sync);
+
+    // The first quote is revealed when the card comes into view; the ambient loops stop off screen
+    new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        if (inView && !started) show(0);
+        sync();
+    }, { threshold: 0.2 }).observe(shell);
+    new IntersectionObserver(([e]) => sec.classList.toggle('is-offscreen', !e.isIntersecting), { rootMargin: '120px 0px' }).observe(sec);
 }
 
 /* ───────────── Studio controls ───────────── */
 let studioStage = null;
-// Private label: while in view, the bottle's label steps through ready formulations under "Your Brand".
-// The first touch hands control to the visitor (drag to read the back label) and stops the cycle for good.
-const LABEL_CYCLE = ['Biotin', 'Daily Probiotic', 'Vitamin C 500', 'Coenzyme Q10', 'Brain & Focus', 'Turmeric', 'Heart Health'];
-function cycleStudioLabel(host) {
-    if (reduced) return;
-    const picks = LABEL_CYCLE.filter(n => NUTRA_BY_NAME.has(n.toLowerCase()));
-    let k = Math.max(0, picks.indexOf(studio.product)), timer = 0, stopped = false;
-    const step = () => {
-        if (!studioStage || studioStage.focused || studioStage.dragging || isPanelOpen()) return;
-        k = (k + 1) % picks.length;
-        studio.product = picks[k];
-        const f = NUTRA_BY_NAME.get(studio.product.toLowerCase());
-        studio.format = f && /Tablets|Capsules/.test(f.format) ? f.format : 'Capsules';
-        studioStage.setLabel(labelOpts());
-        studioStage.spinTo();
-    };
-    ScrollTrigger.create({
-        trigger: host, start: 'top 75%', end: 'bottom 25%',
-        onToggle: st => { clearInterval(timer); if (st.isActive && !stopped) timer = setInterval(step, 3600); }
-    });
-    host.addEventListener('pointerdown', () => { stopped = true; clearInterval(timer); }, { once: true });
-}
-
 // "Online now" during Indian office hours; an honest reply promise otherwise
 function initDeskStatus() {
     const ist = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
@@ -869,7 +1106,6 @@ async function boot3D() {
             host.classList.add('is-ready');
             studioStage.on('select', (id, root) => selectOnStage(studioStage, 'studio', root, ['studio']));
             studioStage.on('background', closePanel);
-            cycleStudioLabel(host);
         }],
         ['#cards-stage', async () => {
             const host = $('#cards-stage');
@@ -895,8 +1131,11 @@ async function boot3D() {
     const idle = () => new Promise(r => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)));
     const scenes = sectionScenes.map(([sel, fn]) => {
         let job = null;
-        const build = () => job || (job = fn().catch(err => console.warn('3D scene skipped:', sel, err)));
         const el = $(sel);
+        // A build still takes a few frames of main-thread time, so it waits for a pause in scrolling,
+        // unless its section is already on screen (then an empty stage would be worse than a hitch).
+        const onScreen = () => new Promise(r => el && new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); r(); } }).observe(el));
+        const build = () => job || (job = Promise.race([whenCalm(), onScreen()]).then(fn).catch(err => console.warn('3D scene skipped:', sel, err)));
         if (el) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); build(); } }, { rootMargin: '1400px 0px' }).observe(el);
         return build;
     });

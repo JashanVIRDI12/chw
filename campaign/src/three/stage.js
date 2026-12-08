@@ -10,6 +10,9 @@ import { shadowTexture } from './textures.js';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const noHover = matchMedia('(hover: none)').matches;
 
+// Hand the main thread back (to input, Lenis and the browser) between heavy build steps
+export const yieldMain = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(r => setTimeout(r, 0)));
+
 export function webglAvailable() {
     try {
         const c = document.createElement('canvas');
@@ -44,7 +47,9 @@ export class Stage {
         host.prepend(canvas);
         this.canvas = canvas;
 
-        const r = this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.capture });
+        // Retina screens already supersample at 2x, so MSAA there only costs fill rate.
+        // snapshot() renders and reads back in one task, so no preserved buffer is needed.
+        const r = this.renderer = new WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 2, alpha: false, powerPreference: 'high-performance' });
         r.toneMapping = NeutralToneMapping; // true-to-print colours: clean whites, brand greens
         r.toneMappingExposure = this.opts.exposure;
         r.outputColorSpace = SRGBColorSpace;
@@ -54,6 +59,8 @@ export class Stage {
         // supersample on standard displays for crisp, high-definition labels
         const dpr = window.devicePixelRatio || 1;
         this.dprCap = Math.min(2, Math.max(dpr, innerWidth > 860 ? 1.5 : dpr));
+        this.perf = { n: 0, sum: 0, slow: 0, last: 0 };
+        this.warmed = false; // nothing draws until start() has compiled the shaders off the main thread
 
         const s = this.scene = new Scene();
         s.background = new Color(this.opts.bg);
@@ -326,15 +333,50 @@ export class Stage {
         return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h, behind: v.z > 1 };
     }
 
+    // Compile every material in parallel (KHR_parallel_shader_compile) instead of stalling the
+    // main thread on the first frame, then start drawing. Smooth scrolling runs on the same thread.
+    async warm() {
+        if (this.warmed) return;
+        await yieldMain();
+        try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* compiles on first draw instead */ }
+        this.warmed = true;
+    }
+
+    async start() {
+        await this.warm();
+        this.render();
+        this.loop();
+        return this;
+    }
+
     loop() {
-        if (this.raf || !this.visible || document.hidden) return;
-        const tick = () => {
+        if (!this.warmed || this.raf || !this.visible || document.hidden) return;
+        this.perf.last = 0;
+        const tick = now => {
             this.raf = null;
             if (!this.visible || document.hidden) return;
             this.frame();
+            this.adapt(now);
             this.raf = requestAnimationFrame(tick);
         };
         this.raf = requestAnimationFrame(tick);
+    }
+
+    // Adaptive resolution: if frames stay slow (a weak GPU filling a large Retina canvas),
+    // step the pixel ratio down a notch, never below 1. One-off stalls are ignored.
+    adapt(now) {
+        const p = this.perf, dt = p.last ? now - p.last : 0;
+        p.last = now;
+        if (!dt || dt > 120 || this.dprCap <= 1) return;
+        p.sum += dt;
+        if (++p.n < 45) return;
+        const avg = p.sum / p.n;
+        p.n = p.sum = 0;
+        p.slow = avg > 24 ? p.slow + 1 : 0;
+        if (p.slow < 2) return;
+        p.slow = 0;
+        this.dprCap = Math.max(1, Math.round((this.dprCap - 0.25) * 4) / 4);
+        this.resize();
     }
 
     frame() {
@@ -372,5 +414,5 @@ export class Stage {
         this.emit('frame', t);
     }
 
-    render() { this.renderer.render(this.scene, this.camera); }
+    render() { if (this.warmed) this.renderer.render(this.scene, this.camera); }
 }

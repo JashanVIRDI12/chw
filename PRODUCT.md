@@ -37,7 +37,8 @@ Chase Healthcare & Wellness Pvt. Ltd. (CHW) exports surgical disposables and pri
 
 ## Evidence on Hand
 
-- No testimonials or certifications are confirmed yet; the client has been asked for both. Do not invent them.
+- Testimonials: seven buyer testimonials supplied by the client (December 2026), from the UAE, Qatar, Kenya, Germany and Nepal, shown only on the campaign landing page (`#voices`, data in `VOICES` in campaign/src/main.js; run `npm run build:campaign` after editing). Keep them word for word; do not add star ratings, photos, company logos or "verified" badges, and do not invent more.
+- Certifications: only those with a scan in /certificates/ (WHO-GMP, ISO 13485, ISO 9001, ISO 22000, FSSAI, Pharmexcil RCMC). Do not invent others.
 
 ## Product Principles
 

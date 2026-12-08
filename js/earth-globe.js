@@ -223,6 +223,8 @@ import * as THREE from "three";
             renderer.setSize(width, height, false);
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
+            // How far a pin label may reach (from the globe's left edge) before it would leave the screen
+            renderer.domElement.__labelRoom = document.documentElement.clientWidth - host.getBoundingClientRect().left - 8;
         }
 
         sizeToHost();
@@ -335,6 +337,11 @@ import * as THREE from "three";
                 var offX = pin.marker.labelOffset ? pin.marker.labelOffset.x : (pin.marker.hub ? 14 : 10);
                 var offY = pin.marker.labelOffset ? pin.marker.labelOffset.y : -50;
                 var yUnit = typeof offY === "number" && Math.abs(offY) <= 100 ? "%" : "px";
+                // On a narrow screen a label near the right edge slides left just enough to stay on screen
+                var x = (projected.x * 0.5 + 0.5) * width;
+                var w = pin.w || (pin.w = pin.el.offsetWidth);
+                var room = renderer.domElement.__labelRoom;
+                if (room && x + offX + w > room) offX = Math.max(room - x - w, -offX - w);
                 pin.el.style.transform =
                     "translate(" +
                     ((projected.x * 0.5 + 0.5) * width) +

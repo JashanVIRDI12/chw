@@ -20,8 +20,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/campaign.css?v=mxd449up">
-    <link rel="modulepreload" href="assets/js/main.js?v=mxd449up">
+    <link rel="stylesheet" href="assets/campaign.css?v=mxeiq5im">
+    <link rel="modulepreload" href="assets/js/main.js?v=mxeiq5im">
     <link rel="modulepreload" href="assets/js/rolldown-runtime-CbXtAM7H.js">
     <link rel="modulepreload" href="assets/js/gsap-DnnmUUO9.js">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Chase Healthcare & Wellness Pvt. Ltd.","alternateName":"CHW","url":"https://chw.co.in/","logo":"https://chw.co.in/images/2.webp","foundingDate":"2023","contactPoint":{"@type":"ContactPoint","telephone":"+91-95603-69222","contactType":"sales","availableLanguage":["English","Hindi"]},"address":{"@type":"PostalAddress","streetAddress":"Plot No. 39, Lakhnawali","addressLocality":"Greater Noida","postalCode":"201306","addressCountry":"IN"}}</script>
@@ -250,15 +250,18 @@
     </div>
 </section>
 
-<!-- ═════════ BUYER VOICES: overseas buyer quotes (VOICES in src/main.js). Hidden until there are real, approved quotes. ═════════ -->
+<!-- ═════════ BUYER VOICES: overseas buyer quotes, verbatim from the client (VOICES in src/main.js). Shown once the list has quotes. ═════════ -->
 <section class="sec voices" id="voices" aria-labelledby="voices-title" hidden>
+    <div class="voices__aura" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="wrap">
         <header class="sec__head sec__head--center">
             <span class="eyebrow">From our overseas buyers</span>
             <h2 id="voices-title" data-split>In their <em>own words.</em></h2>
+            <p class="sec__lead">Importers and distributors in the Gulf, East Africa, Europe and South Asia on what it is like to source from CHW.</p>
         </header>
-        <div class="voices__grid" data-voices></div>
+        <div data-voices></div>
     </div>
+    <div class="voices__ribbon" data-voices-ribbon aria-hidden="true"></div>
 </section>
 
 <!-- ═════════ FULL RANGE ═════════ -->
@@ -553,6 +556,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><style>.rv{opacity:1!important;transform:none!important}.stage-loader,.hotspot,.hero__hint{display:none}</style></noscript>
-<script type="module" src="assets/js/main.js?v=mxd449up"></script>
+<script type="module" src="assets/js/main.js?v=mxeiq5im"></script>
 </body>
 </html>

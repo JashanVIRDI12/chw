@@ -1,6 +1,6 @@
 import { MathUtils, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Stage, webglAvailable } from './stage.js';
+import { Stage, webglAvailable, yieldMain } from './stage.js';
 import * as M from './models.js';
 import { loadPackAssets, bottleLabel, sheetCard, cardBack } from './textures.js';
 import { gsap } from 'gsap';
@@ -25,6 +25,7 @@ function camFit(stage, base, minAspect) {
 export async function heroScene(host, { labelOpts }) {
     const a = await loadPackAssets();
     const stage = new Stage(host, { bg: '#0b2e22', fov: 28, camPos: [0, 3.4, 20], look: [0, 1.7, 0], exposure: 1.02, envIntensity: 0.6 });
+    await yieldMain();
     const T = c => stage.tex(c);
 
     const pouch = M.syringePouch(T, a, { id: 'syringe' });
@@ -158,6 +159,7 @@ export async function heroScene(host, { labelOpts }) {
 
     // Entrance: podiums rise out of the glass, centre first,
     // while the camera settles from slightly above.
+    await stage.warm(); // shaders ready first, so the intro plays from its first frame
     if (!reduced) {
         const order = Object.values(items).filter(it => !it.off).sort((p, q) => Math.abs(p.base.pos.x - CX) - Math.abs(q.base.pos.x - CX));
         order.forEach(it => { it.iso = 1; });
@@ -173,14 +175,17 @@ export async function heroScene(host, { labelOpts }) {
             gsap.to(capState, { s: 1, duration: 1.8, ease: 'power3.out', delay: 0.4 + order.length * 0.11 });
         }
     }
-    stage.loop();
-    return stage;
+    return stage.start();
 }
 
 /* ───────────── PRIVATE-LABEL STUDIO ───────────── */
 export async function studioScene(host, { labelOpts }) {
     await loadPackAssets();
-    const stage = new Stage(host, { bg: '#efe6d3', fov: 26, camPos: [0, 2.2, 10], look: [0, 1.15, 0], floorOpacity: 0.86, exposure: 1.0, envIntensity: 0.55, shadowOpacity: 0.3, capture: true });
+    const stage = new Stage(host, { bg: '#efe6d3', fov: 26, camPos: [0, 2.2, 10], look: [0, 1.15, 0], floorOpacity: 0.86, exposure: 1.0, envIntensity: 0.55, shadowOpacity: 0.3 });
+    // Key light from nearly in front, so shadows fall back behind the bottles. From the side they
+    // ran out past the canvas edge and ended in a hard line against the page.
+    stage.key.position.set(1.2, 9.5, 8.5);
+    await yieldMain();
     const T = c => stage.tex(c);
 
     const main = M.bottle(T, { id: 'studio', label: labelOpts });
@@ -204,19 +209,18 @@ export async function studioScene(host, { labelOpts }) {
     stage.on('resize', () => { if (!stage.focused && !stage.saved) place(); });
     place();
 
-    stage.setLabel = (opts) => main.userData.setLabel(bottleLabel(opts));
     stage.setFinish = (k) => main.userData.setFinish(k);
-    stage.spinTo = () => gsap.fromTo(it, { spin: -0.9 }, { spin: 0, duration: 1.2, ease: 'expo.out' });
+    stage.setLabel = (opts) => main.userData.setLabel(bottleLabel(opts));
     stage.snapshot = () => { stage.render(); return stage.canvas.toDataURL('image/png'); };
     stage.idle = (t) => { if (!stage.focused && !stage.dragging) it.idleSway = Math.sin(t * 0.5) * 0.35; };
-    stage.loop();
-    return stage;
+    return stage.start();
 }
 
 /* ───────────── DOWNLOADS: floating spreadsheet cards ───────────── */
 export async function cardsScene(host, { cards }) {
     await loadPackAssets();
     const stage = new Stage(host, { bg: '#0b2e22', fov: 30, camPos: [0, 2.1, 11], look: [0, 1.95, 0], floor: false, exposure: 0.88, envIntensity: 0.45 });
+    await yieldMain();
     stage.key.position.set(-7, 7, 5);
     const T = c => stage.tex(c);
     const geo = new RoundedBoxGeometry(2.6, 3.4, 0.07, 5, 0.14);
@@ -283,14 +287,14 @@ export async function cardsScene(host, { cards }) {
     };
     stage.on('resize', place);
     place();
-    stage.loop();
-    return stage;
+    return stage.start();
 }
 
 /* ───────────── EXPORT REACH: dotted globe with trade arcs ───────────── */
 export async function reachScene(host) {
     const { buildGlobe } = await import('./globe.js');
     const stage = new Stage(host, { bg: '#061c15', fov: 30, camPos: [0, 0, 40], look: [0, 0, 0], floor: false, exposure: 1, envIntensity: 0.2 });
+    await yieldMain();
     const globe = await buildGlobe({ radius: 10, count: innerWidth < 860 ? 16000 : 26000, bg: '#061c15', face: [0, 0.3, 1], upright: true, dotSize: 0.24 });
     stage.scene.add(globe);
     const place = () => {
@@ -302,6 +306,5 @@ export async function reachScene(host) {
     const st = { f: reduced ? 1 : 0 };
     if (!reduced) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); gsap.to(st, { f: 1, duration: 1.3, ease: 'power2.out' }); } }, { threshold: 0.15 }).observe(host);
     stage.idle = (t) => { globe.userData.setFade(st.f); globe.userData.update(t); globe.rotation.x = -0.12; };
-    stage.loop();
-    return stage;
+    return stage.start();
 }
