@@ -1,7 +1,7 @@
 // Enquiries: products picked on the page plus one qualifying sheet (company, contact, buyer type, country,
 // range, order volume, import licence, samples) become one pre-filled WhatsApp message or email.
 import { saveEnquiry, emailDesk, mailtoLink, DESK_EMAIL } from './leads.js';
-import { COUNTRIES, COMMON, country, flag, guessCountry, countryFromName, splitInternational, fullNumber } from '../data/dial.js';
+import { COUNTRIES, COMMON, country, flag, guessCountry, countryFromName, splitInternational, fullNumber } from '../../../js/dial.js';
 
 export const WA_NUMBER = '919560369222';
 export const WA_DISPLAY = '+91 95603 69222';

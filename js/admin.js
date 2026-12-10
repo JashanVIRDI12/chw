@@ -41,12 +41,12 @@ const KINDS = {
     enquiries: {
         title: 'Landing page enquiries',
         tabTitle: 'Landing page',
-        sub: 'Buyers who sent the enquiry sheet on the export page, on WhatsApp or by email.',
+        sub: 'Buyers who sent the enquiry sheet on the export page, or the same form in the popup on any page, on WhatsApp or by email.',
         one: 'enquiry',
         many: 'enquiries',
         panelLabel: 'Landing page enquiry',
         placeholder: 'Search company, name, email, phone, country or product',
-        empty: 'No enquiries yet. When a buyer sends the enquiry sheet on the export page, it appears here straight away.',
+        empty: 'No enquiries yet. When a buyer sends the enquiry sheet on the export page, or the popup on any page, it appears here straight away.',
         emptyLink: ['campaign/', 'Open the export page'],
         name: r => r.company || r.name || 'Enquiry',
         search: r => [r.company, r.name, r.title, r.email, r.phone, r.country, r.buyer, r.range, r.products],
@@ -593,6 +593,7 @@ function enquiryPanel(r, now) {
         </section>
         ${notesSection('enquiries', r, now)}
         <section class="ps"><h3>Source</h3><dl class="kv">
+            ${kv('Form', /#popup$/.test(r.page || '') ? 'Welcome popup' : 'Enquiry sheet on the export page')}
             ${kv('Page', esc(r.page))}
             ${kv('Campaign tags', r.utm ? esc(r.utm) : '<span class="muted">None, a direct visit</span>')}
         </dl></section>

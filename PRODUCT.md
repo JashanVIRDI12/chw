@@ -18,7 +18,7 @@ Chase Healthcare & Wellness Pvt. Ltd. (CHW) exports surgical disposables and pri
 
 ## Operating Context
 
-- **Landing-page enquiries:** stored in Firestore `enquiries` (written by campaign/src/ui/leads.js). Each has company, name, optional job title, email, phone (with country code), buyer type, import country, range, order volume, import licence, samples needed, product list, channel (whatsapp or email), page and UTM tags.
+- **Landing-page enquiries:** stored in Firestore `enquiries` (written by campaign/src/ui/leads.js, and by the welcome popup in js/lead-popup.js, which shows the same form in two steps on every public page about 6 seconds after a visitor arrives; its page path ends in `#popup`). Each has company, name, optional job title, email, phone (with country code), buyer type, import country, range, order volume, import licence, samples needed, product list, channel (whatsapp or email), page and UTM tags.
 - **Website leads:** stored in Firestore `leads` (written by js/pdf-download.js). Each has name, phone, email and the page path the PDF was downloaded from.
 - **Access:** admins sign in with Firebase Auth email/password; access is granted by an `admins/{uid}` document. Firestore rules let admins read, update and delete both collections.
 - **Replies:** the export desk replies on WhatsApp (+91 95603 69222) or from export@chw.co.in, within one business day (IST).

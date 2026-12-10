@@ -1,4 +1,5 @@
-// Country calling codes for the phone field on the enquiry sheet: ISO 3166 code, name, ITU calling code.
+// Country calling codes for the phone field on the enquiry sheet (campaign/src/ui/enquiry.js) and the welcome
+// popup (js/lead-popup.js): ISO 3166 code, name, ITU calling code.
 // Countries that share +1 or +7 keep the shared code; the buyer types the full national number after it.
 const RAW = `AF,Afghanistan,93;AL,Albania,355;DZ,Algeria,213;AS,American Samoa,1;AD,Andorra,376;AO,Angola,244;AI,Anguilla,1;
 AG,Antigua and Barbuda,1;AR,Argentina,54;AM,Armenia,374;AW,Aruba,297;AU,Australia,61;AT,Austria,43;AZ,Azerbaijan,994;
