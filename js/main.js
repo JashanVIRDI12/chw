@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function loadWa() {
         if (document.getElementById('chwWaWidget')) return;
         var script = document.createElement('script');
-        script.src = 'js/whatsapp-widget.js';
+        script.src = 'js/whatsapp-widget.js?v=20261211';
         script.defer = true;
         document.body.appendChild(script);
     }

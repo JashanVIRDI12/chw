@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    var PHONE = '919560365222'; // +91 95603 65222
+    var PHONE = '919560369222'; // +91 95603 69222, as every other WhatsApp link on the site
     var WA_URL = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent('Hello, I need some help.');
 
     if (document.getElementById('chwWaWidget')) return;

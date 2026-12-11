@@ -20,7 +20,7 @@
     const script = document.currentScript;
     if (!script || !window.HTMLDialogElement || !window.fetch) return;
 
-    const DELAY_MS = 6000;      // time on the page (tab visible) before the popup appears
+    const DELAY_MS = 2000;      // time on the page (tab visible) before the popup appears
     const SNOOZE_DAYS = 7;      // after a visitor closes it, stay hidden this long
     const KEY = 'chw-lead-popup';
     const PROFILE_KEY = 'chw-enquiry-profile'; // the sheet's saved details (campaign/src/ui/enquiry.js)
